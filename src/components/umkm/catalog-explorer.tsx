@@ -9,11 +9,15 @@ import { cn, mapsLink, whatsappLink } from "@/lib/utils";
 
 type CatalogExplorerProps = {
   data: Umkm[];
-  isDemo: boolean;
+  configured: boolean;
   error?: string;
 };
 
-export function CatalogExplorer({ data, isDemo, error }: CatalogExplorerProps) {
+export function CatalogExplorer({
+  data,
+  configured,
+  error,
+}: CatalogExplorerProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -58,16 +62,22 @@ export function CatalogExplorer({ data, isDemo, error }: CatalogExplorerProps) {
 
   return (
     <div className="space-y-4">
-      {isDemo && (
+      {!configured && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <p className="font-semibold">Mode demo data contoh</p>
+          <p className="font-semibold">Supabase belum dikonfigurasi</p>
           <p className="mt-0.5 text-amber-800">
-            {error
-              ? `Koneksi Supabase gagal: ${error}. `
-              : "Supabase belum dikonfigurasi. "}
-            Data di bawah berasal dari <code>src/lib/mock-data.ts</code>. Isi
-            variabel lingkungan dan jalankan migrasi untuk memakai data asli.
+            Isi <code>NEXT_PUBLIC_SUPABASE_URL</code> dan{" "}
+            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> di <code>.env.local</code>
+            , lalu jalankan migrasi database agar katalog dapat menampilkan
+            data UMKM.
           </p>
+        </div>
+      )}
+
+      {configured && error && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <p className="font-semibold">Gagal memuat data UMKM</p>
+          <p className="mt-0.5">{error}</p>
         </div>
       )}
 
@@ -123,7 +133,19 @@ export function CatalogExplorer({ data, isDemo, error }: CatalogExplorerProps) {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {data.length === 0 ? (
+            <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+              <p className="text-2xl">🏪</p>
+              <p className="mt-2 font-semibold text-slate-800">
+                Belum ada UMKM yang tayang
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                {configured
+                  ? "Tambahkan data melalui dashboard admin untuk mulai mengisi katalog."
+                  : "Lengkapi konfigurasi Supabase dan migrasi database terlebih dahulu."}
+              </p>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
               <p className="text-2xl">🔍</p>
               <p className="mt-2 font-semibold text-slate-800">

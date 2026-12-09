@@ -1,8 +1,8 @@
-# KKN UMKM Rembang — Katalog Digital & Peta UMKM Sendangagung
+# Katalog UMKM Desa
 
-Template aplikasi Next.js untuk program kerja KKN-PPM UGM: **Katalog Digital UMKM dan Peta Digital Terintegrasi pada Website Profil Desa Sendangagung**.
+Template aplikasi Next.js untuk website profil desa: **Katalog Digital UMKM dan Peta Digital Terintegrasi**.
 
-Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memfilter kategori, melihat detail, lalu menyorot lokasi usaha pada peta. Administrator desa dapat mengelola data melalui dashboard.
+Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memfilter kategori, melihat detail, lalu menyorot lokasi usaha pada peta. Administrator desa mengelola data melalui dashboard. Satu codebase dapat dipakai untuk banyak desa dengan mengganti konfigurasi lingkungan saat deployment.
 
 ## Fitur
 
@@ -11,7 +11,7 @@ Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memf
 - Dashboard admin dengan autentikasi Supabase.
 - CRUD data UMKM: tambah, edit, hapus, dan status tayang/draft.
 - Row Level Security: publik hanya bisa membaca data yang tayang.
-- Mode demo otomatis memakai data contoh jika Supabase belum dikonfigurasi.
+- Identitas desa, kecamatan, kabupaten, dan pusat peta diatur melalui environment variable.
 - Siap deploy ke Vercel.
 
 ## Tech stack
@@ -31,39 +31,51 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Tanpa konfigurasi Supabase, halaman publik tetap berjalan dengan data demo.
+Buka `http://localhost:3000`.
 
-### 1. Konfigurasi Supabase
+## Konfigurasi environment
 
-1. Buat project baru di [supabase.com](https://supabase.com).
-2. Buka **Project Settings → API**, salin `Project URL` dan `anon public key`.
-3. Isi `.env.local`:
+Isi `.env.local`:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+
+NEXT_PUBLIC_VILLAGE_NAME=NamaDesa
+NEXT_PUBLIC_VILLAGE_TYPE=Desa
+NEXT_PUBLIC_DISTRICT=Kecamatan
+NEXT_PUBLIC_REGENCY=Kabupaten
+NEXT_PUBLIC_PROGRAM_NAME=KKN-PPM UGM
+NEXT_PUBLIC_MAP_CENTER_LAT=-2.5489
+NEXT_PUBLIC_MAP_CENTER_LNG=118.0149
 ```
 
-### 2. Jalankan migrasi database
+| Variabel | Keterangan |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL Supabase. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/public key Supabase. |
+| `NEXT_PUBLIC_VILLAGE_NAME` | Nama desa tanpa kata "Desa". Contoh: `Sukamaju`. |
+| `NEXT_PUBLIC_VILLAGE_TYPE` | Jenis wilayah: `Desa` atau `Kelurahan`. |
+| `NEXT_PUBLIC_DISTRICT` | Nama kecamatan tanpa kata "Kecamatan". |
+| `NEXT_PUBLIC_REGENCY` | Nama kabupaten tanpa kata "Kabupaten". |
+| `NEXT_PUBLIC_PROGRAM_NAME` | Nama program KKN yang ditampilkan di halaman publik. |
+| `NEXT_PUBLIC_MAP_CENTER_LAT` | Latitude pusat awal peta. |
+| `NEXT_PUBLIC_MAP_CENTER_LNG` | Longitude pusat awal peta. |
 
-Cara termudah: buka **SQL Editor** di dashboard Supabase, tempel isi file berikut, lalu jalankan.
+Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deployment/build sendiri dengan env yang sesuai.
 
-```text
-supabase/migrations/20261208000000_init_umkm.sql
-```
+## Setup Supabase
 
-File tersebut membuat:
+1. Buat project baru di [supabase.com](https://supabase.com).
+2. Buka **Project Settings → API**, salin `Project URL` dan `anon public key` ke `.env.local`.
+3. Buka **SQL Editor**, tempel isi file `supabase/migrations/20261208000000_init_umkm.sql`, lalu jalankan.
+
+Migrasi tersebut membuat:
 
 - tabel `profiles` dan trigger profil otomatis,
 - tabel `umkm` beserta index dan trigger `updated_at`,
 - kebijakan Row Level Security,
 - bucket Storage `umkm-images` untuk foto produk.
-
-Opsional, isi data contoh:
-
-```text
-supabase/seed.sql
-```
 
 Jika memakai Supabase CLI:
 
@@ -72,12 +84,12 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-### 3. Membuat akun administrator
+## Membuat akun administrator
 
 Di dashboard Supabase, buka **Authentication → Users → Add user**, lalu buat akun email + password.
 
 - Pengguna **pertama** otomatis mendapat role `admin` melalui trigger.
-- Pengguna berikutnya otomatis menjadi `user`. Untuk menjadikannya admin, jalankan di SQL Editor:
+- Pengguna berikutnya otomatis menjadi `user`. Untuk menjadikannya admin, jalankan:
 
 ```sql
 update public.profiles
@@ -85,7 +97,7 @@ set role = 'admin'
 where id = (select id from auth.users where email = 'admin@desa.id');
 ```
 
-Setelah akun pertama dibuat, **nonaktifkan pendaftaran publik** di **Authentication → Providers → Email** agar tidak ada akun baru yang dibuat sendiri.
+Setelah akun pertama dibuat, **nonaktifkan pendaftaran publik** di **Authentication → Providers → Email**.
 
 Masuk ke dashboard melalui `/admin/login`.
 
@@ -116,19 +128,21 @@ src/
   components/
     umkm/                        # katalog, kartu, peta
     admin/                       # form & komponen dashboard
+  config/
+    site.ts                      # identitas desa dari environment variable
   lib/
     supabase/                    # client Supabase (browser/server/public)
     data/umkm.ts                 # query data UMKM
     auth.ts                      # cek user & role admin
-    mock-data.ts                 # data demo
     types.ts
   proxy.ts                       # refresh sesi & proteksi /admin
 supabase/
   migrations/                    # skema database + RLS + storage
-  seed.sql                       # data contoh opsional
 ```
 
-## Model data `umkm`
+## Sumber data
+
+Semua data UMKM berasal dari tabel `umkm` di Supabase. Tidak ada data contoh yang di-hardcode di aplikasi. Jika database masih kosong atau Supabase belum dikonfigurasi, halaman publik menampilkan status kosong dan dashboard admin dapat digunakan untuk menambah data pertama.
 
 | Kolom | Tipe | Keterangan |
 | --- | --- | --- |
@@ -144,11 +158,15 @@ supabase/
 | `is_published` | boolean | Tampil di katalog publik |
 | `created_at`, `updated_at` | timestamptz | Audit waktu |
 
-## Deploy ke Vercel
+## Deployment per desa
 
 1. Import repository ini ke Vercel.
-2. Tambahkan environment variable `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` pada project settings.
-3. Deploy. Tidak perlu konfigurasi tambahan untuk peta karena memakai OpenStreetMap.
+2. Isi semua environment variable pada project Vercel sesuai desa.
+3. Deploy.
+4. Buat project Supabase terpisah atau gunakan database yang sama dengan data UMKM masing-masing desa.
+5. Jalankan migrasi pada database tujuan.
+
+Tidak perlu konfigurasi tambahan untuk peta karena memakai OpenStreetMap.
 
 ## Catatan pengembangan lanjutan
 

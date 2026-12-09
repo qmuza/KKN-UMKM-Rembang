@@ -1,12 +1,13 @@
 import { CatalogExplorer } from "@/components/umkm/catalog-explorer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { siteConfig } from "@/config/site";
 import { getPublishedUmkm } from "@/lib/data/umkm";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { data, isDemo, error } = await getPublishedUmkm();
+  const { data, configured, error } = await getPublishedUmkm();
   const categoryCount = new Set(data.map((item) => item.kategori)).size;
 
   return (
@@ -27,10 +28,10 @@ export default async function Home() {
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-50 backdrop-blur">
                 <span className="size-1.5 rounded-full bg-amber-300" />
-                Program KKN-PPM UGM · Desa Sendangagung
+                {siteConfig.programName} · {siteConfig.villageFullName}
               </span>
               <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-                Katalog Digital &amp; Peta UMKM Desa Sendangagung
+                Katalog Digital &amp; Peta UMKM {siteConfig.villageFullName}
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-7 text-emerald-50/90 sm:text-lg">
                 Temukan produk, profil usaha, dan lokasi UMKM desa dalam satu
@@ -95,7 +96,11 @@ export default async function Home() {
               </p>
             </div>
 
-            <CatalogExplorer data={data} isDemo={isDemo} error={error} />
+            <CatalogExplorer
+              data={data}
+              configured={configured}
+              error={error}
+            />
           </div>
         </section>
 
@@ -110,10 +115,10 @@ export default async function Home() {
                   Satu halaman untuk promosi dan pemetaan UMKM
                 </h2>
                 <p className="mt-4 text-sm leading-7 text-slate-600">
-                  Fitur ini dikembangkan sebagai bagian dari program KKN-PPM UGM
-                  di Desa Sendangagung. Katalog dan peta digital menggunakan
-                  sumber data UMKM yang sama, sehingga informasi usaha dan lokasi
-                  selalu selaras.
+                  Fitur ini dikembangkan sebagai bagian dari program{" "}
+                  {siteConfig.programName} di {siteConfig.villageFullName}.
+                  Katalog dan peta digital menggunakan sumber data UMKM yang
+                  sama, sehingga informasi usaha dan lokasi selalu selaras.
                 </p>
                 <p className="mt-3 text-sm leading-7 text-slate-600">
                   Data dikelola oleh administrator atau perangkat desa melalui

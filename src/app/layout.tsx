@@ -1,21 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { siteConfig } from "@/config/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Katalog Digital UMKM Desa Sendangagung",
-    template: "%s | UMKM Sendangagung",
+    default: siteConfig.appName,
+    template: `%s | ${siteConfig.headerBrand}`,
   },
-  description:
-    "Katalog digital dan peta lokasi UMKM Desa Sendangagung, Kecamatan Pamotan, Kabupaten Rembang.",
-  keywords: [
-    "UMKM Sendangagung",
-    "Katalog Digital",
-    "Peta UMKM",
-    "Desa Sendangagung",
-    "Rembang",
-    "KKN UGM",
-  ],
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
 };
 
 export const viewport: Viewport = {

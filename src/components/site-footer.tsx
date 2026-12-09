@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
   return (
@@ -22,10 +23,11 @@ export function SiteFooter() {
             </span>
             <div>
               <p className="text-sm font-semibold text-slate-900">
-                Katalog Digital UMKM Sendangagung
+                {siteConfig.appName}
               </p>
               <p className="text-xs text-slate-500">
-                Program KKN-PPM UGM · Desa Sendangagung, Rembang
+                {siteConfig.programName} · {siteConfig.villageFullName}
+                {siteConfig.regency ? `, ${siteConfig.regency}` : ""}
               </p>
             </div>
           </div>
@@ -46,7 +48,7 @@ export function SiteFooter() {
             Masuk sebagai admin
           </Link>
           <p className="mt-3 text-xs text-slate-400">
-            &copy; {new Date().getFullYear()} Pemerintah Desa Sendangagung
+            &copy; {new Date().getFullYear()} {siteConfig.copyright}
           </p>
         </div>
       </div>

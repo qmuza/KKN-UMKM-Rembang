@@ -9,6 +9,7 @@ import {
   TileLayer,
   useMap,
 } from "react-leaflet";
+import { siteConfig } from "@/config/site";
 import type { Umkm } from "@/lib/types";
 
 type UmkmMapProps = {
@@ -16,8 +17,6 @@ type UmkmMapProps = {
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
-
-const DEFAULT_CENTER: [number, number] = [-6.7405, 111.4142];
 
 function createMarkerIcon(active: boolean) {
   return L.divIcon({
@@ -54,13 +53,9 @@ export function UmkmMap({ umkm, selectedId, onSelect }: UmkmMapProps) {
     ? [selected.latitude as number, selected.longitude as number]
     : null;
 
-  const center: [number, number] = points[0]
-    ? [points[0].latitude as number, points[0].longitude as number]
-    : DEFAULT_CENTER;
-
   return (
     <MapContainer
-      center={center}
+      center={siteConfig.mapCenter}
       zoom={15}
       scrollWheelZoom
       className="h-full w-full rounded-xl"

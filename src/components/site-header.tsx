@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 
 export function SiteHeader() {
   return (
@@ -21,10 +22,10 @@ export function SiteHeader() {
           </span>
           <span className="leading-tight">
             <span className="block text-sm font-semibold tracking-tight text-slate-900">
-              UMKM Sendangagung
+              {siteConfig.headerBrand}
             </span>
             <span className="block text-xs text-slate-500">
-              Katalog &amp; Peta Digital Desa
+              Katalog &amp; Peta Digital {siteConfig.villageType}
             </span>
           </span>
         </Link>

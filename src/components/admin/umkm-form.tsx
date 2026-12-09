@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { saveUmkmAction } from "@/app/admin/actions";
+import { siteConfig } from "@/config/site";
 import type { ActionState, Umkm } from "@/lib/types";
 
 const inputClass =
@@ -119,7 +120,7 @@ export function UmkmForm({ initial }: UmkmFormProps) {
               name="alamat"
               defaultValue={initial?.alamat ?? ""}
               className={inputClass}
-              placeholder="Dusun, RT/RW, Desa Sendangagung"
+              placeholder={`Dusun, RT/RW, ${siteConfig.villageFullName}`}
             />
           </div>
 

@@ -1,7 +1,6 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { sampleUmkm } from "@/lib/mock-data";
 import type { Umkm } from "@/lib/types";
 
 function normalizeUmkm(row: Umkm): Umkm {
@@ -14,13 +13,13 @@ function normalizeUmkm(row: Umkm): Umkm {
 
 export type UmkmResult = {
   data: Umkm[];
-  isDemo: boolean;
+  configured: boolean;
   error?: string;
 };
 
 export async function getPublishedUmkm(): Promise<UmkmResult> {
   if (!isSupabaseConfigured()) {
-    return { data: sampleUmkm, isDemo: true };
+    return { data: [], configured: false };
   }
 
   try {
@@ -32,19 +31,19 @@ export async function getPublishedUmkm(): Promise<UmkmResult> {
       .order("nama", { ascending: true });
 
     if (error) {
-      return {
-        data: sampleUmkm,
-        isDemo: true,
-        error: error.message,
-      };
+      return { data: [], configured: true, error: error.message };
     }
 
     return {
       data: (data ?? []).map(normalizeUmkm),
-      isDemo: false,
+      configured: true,
     };
   } catch {
-    return { data: sampleUmkm, isDemo: true };
+    return {
+      data: [],
+      configured: true,
+      error: "Tidak dapat terhubung ke Supabase.",
+    };
   }
 }
 

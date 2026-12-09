@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/admin/login-form";
+import { siteConfig } from "@/config/site";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ export default function LoginPage() {
                 Dashboard Admin
               </h1>
               <p className="text-xs text-slate-500">
-                Pengelolaan Katalog UMKM Sendangagung
+                Pengelolaan Katalog UMKM {siteConfig.villageName}
               </p>
             </div>
           </div>

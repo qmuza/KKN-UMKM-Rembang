@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { siteConfig } from "@/config/site";
 import { signOutAction } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function AdminLayout({
                   Panel UMKM
                 </span>
                 <span className="block text-xs text-slate-500">
-                  Desa Sendangagung
+                  {siteConfig.villageFullName}
                 </span>
               </span>
             </Link>
