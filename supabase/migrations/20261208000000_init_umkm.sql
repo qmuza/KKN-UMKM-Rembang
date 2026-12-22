@@ -8,6 +8,7 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles enable row level security;
+grant select on table public.profiles to authenticated;
 
 drop policy if exists "Users can read own profile" on public.profiles;
 create policy "Users can read own profile"
@@ -23,11 +24,10 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, full_name, role)
+  insert into public.profiles (id, full_name)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1)),
-    case when (select count(*) from public.profiles) = 0 then 'admin' else 'user' end
+    coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1))
   )
   on conflict (id) do nothing;
 
@@ -89,6 +89,8 @@ create trigger set_umkm_updated_at
   for each row execute function public.set_updated_at();
 
 alter table public.umkm enable row level security;
+grant select on table public.umkm to anon;
+grant select, insert, update, delete on table public.umkm to authenticated;
 
 drop policy if exists "Published umkm are public" on public.umkm;
 create policy "Published umkm are public"

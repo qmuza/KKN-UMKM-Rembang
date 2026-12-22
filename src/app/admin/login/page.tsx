@@ -60,9 +60,7 @@ export default function LoginPage() {
             <div className="mt-6">
               <LoginForm />
               <p className="mt-5 text-center text-xs leading-5 text-slate-500">
-                Akun administrator dibuat melalui Supabase Auth. Aktifkan
-                pendaftaran hanya saat membuat akun pertama, lalu nonaktifkan
-                kembali.
+                Gunakan akun yang sudah diberi akses administrator.
               </p>
             </div>
           )}

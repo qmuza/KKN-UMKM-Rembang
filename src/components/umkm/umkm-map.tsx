@@ -18,6 +18,8 @@ type UmkmMapProps = {
   onSelect: (id: string) => void;
 };
 
+const villageZoom = 17;
+
 function createMarkerIcon(active: boolean) {
   return L.divIcon({
     className: "umkm-marker",
@@ -33,7 +35,7 @@ function MapFocus({ target }: { target: [number, number] | null }) {
 
   useEffect(() => {
     if (!target) return;
-    map.flyTo(target, Math.max(map.getZoom(), 16), { duration: 0.8 });
+    map.flyTo(target, Math.max(map.getZoom(), villageZoom), { duration: 0.8 });
   }, [map, target]);
 
   return null;
@@ -56,7 +58,7 @@ export function UmkmMap({ umkm, selectedId, onSelect }: UmkmMapProps) {
   return (
     <MapContainer
       center={siteConfig.mapCenter}
-      zoom={15}
+      zoom={villageZoom}
       scrollWheelZoom
       className="h-full w-full rounded-xl"
     >

@@ -3,9 +3,11 @@ function envValue(name: string, fallback: string) {
   return value || fallback;
 }
 
-function envNumber(name: string, fallback: number) {
-  const value = Number(process.env[name]);
-  return Number.isFinite(value) ? value : fallback;
+function mapCoordinate(raw: string | undefined, fallback: number, limit: number) {
+  if (!raw?.trim()) return fallback;
+
+  const value = Number(raw);
+  return Number.isFinite(value) && Math.abs(value) <= limit ? value : fallback;
 }
 
 const villageName = envValue("NEXT_PUBLIC_VILLAGE_NAME", "NamaDesa");
@@ -57,8 +59,8 @@ export const siteConfig: SiteConfig = {
     programName,
   ].filter(Boolean),
   mapCenter: [
-    envNumber("NEXT_PUBLIC_MAP_CENTER_LAT", -2.5489),
-    envNumber("NEXT_PUBLIC_MAP_CENTER_LNG", 118.0149),
+    mapCoordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LAT, -2.5489, 90),
+    mapCoordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LNG, 118.0149, 180),
   ],
   copyright: `Pemerintah ${villageFullName}`,
 };

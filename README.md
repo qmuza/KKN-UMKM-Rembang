@@ -67,7 +67,7 @@ Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deplo
 ## Setup Supabase
 
 1. Buat project baru di [supabase.com](https://supabase.com).
-2. Buka **Project Settings → API**, salin `Project URL` dan `anon public key` ke `.env.local`.
+2. Salin `Project URL` dan publishable key (atau legacy `anon` key) ke `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
 3. Buka **SQL Editor**, tempel isi file `supabase/migrations/20261208000000_init_umkm.sql`, lalu jalankan.
 
 Migrasi tersebut membuat:
@@ -86,18 +86,15 @@ supabase db push
 
 ## Membuat akun administrator
 
-Di dashboard Supabase, buka **Authentication → Users → Add user**, lalu buat akun email + password.
-
-- Pengguna **pertama** otomatis mendapat role `admin` melalui trigger.
-- Pengguna berikutnya otomatis menjadi `user`. Untuk menjadikannya admin, jalankan:
+Di dashboard Supabase, nonaktifkan pendaftaran publik di pengaturan **Authentication**. Buka **Authentication → Users → Add user**, lalu buat akun dengan email dan password. Akun baru mendapat role `user`. Untuk menetapkan administrator secara eksplisit, jalankan SQL berikut dengan email akun yang sudah dibuat:
 
 ```sql
-update public.profiles
-set role = 'admin'
-where id = (select id from auth.users where email = 'admin@desa.id');
+insert into public.profiles (id, role)
+select id, 'admin'
+from auth.users
+where email = 'admin@desa.id'
+on conflict (id) do update set role = excluded.role;
 ```
-
-Setelah akun pertama dibuat, **nonaktifkan pendaftaran publik** di **Authentication → Providers → Email**.
 
 Masuk ke dashboard melalui `/admin/login`.
 
