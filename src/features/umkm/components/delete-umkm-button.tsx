@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteUmkmAction } from "@/app/admin/actions";
+import { deleteUmkmAction } from "@/features/umkm/actions";
 
 type DeleteUmkmButtonProps = {
   id: string;
@@ -12,11 +12,7 @@ export function DeleteUmkmButton({ id, nama }: DeleteUmkmButtonProps) {
     <form
       action={deleteUmkmAction}
       onSubmit={(event) => {
-        if (
-          !window.confirm(
-            `Hapus data UMKM "${nama}"? Tindakan ini tidak dapat dibatalkan.`,
-          )
-        ) {
+        if (!window.confirm(`Hapus data UMKM "${nama}"? Tindakan ini tidak dapat dibatalkan.`)) {
           event.preventDefault();
         }
       }}

@@ -1,0 +1,7 @@
+{
+  "path": ["src"],
+  "ignore": ["**/database.types.ts"],
+  "minTokens": 50,
+  "minLines": 5,
+  "threshold": 0
+}

@@ -1,15 +1,11 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+
+import { StoreIcon } from "@/components/icons";
 import { siteConfig } from "@/config/site";
-import { signOutAction } from "@/app/admin/actions";
+import { signOutAction } from "@/features/auth/actions";
+import { requireAdmin } from "@/features/auth/session";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireAdmin();
 
   return (
@@ -19,26 +15,11 @@ export default async function AdminLayout({
           <div className="flex items-center gap-3">
             <Link href="/admin" className="flex items-center gap-2.5">
               <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="size-4"
-                >
-                  <path d="M3 9.5 5.2 4h13.6L21 9.5" />
-                  <path d="M4 9.5h16V20H4z" />
-                  <path d="M9 20v-5h6v5" />
-                </svg>
+                <StoreIcon className="size-4" />
               </span>
               <span>
-                <span className="block text-sm font-semibold text-slate-900">
-                  Panel UMKM
-                </span>
-                <span className="block text-xs text-slate-500">
-                  {siteConfig.villageFullName}
-                </span>
+                <span className="block text-sm font-semibold text-slate-900">Panel UMKM</span>
+                <span className="block text-xs text-slate-500">{siteConfig.villageFullName}</span>
               </span>
             </Link>
           </div>
