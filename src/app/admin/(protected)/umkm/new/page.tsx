@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Typography } from "@/components/ui/typography";
 import { UmkmForm } from "@/features/umkm/components/umkm-form";
 
 export const metadata: Metadata = {
@@ -9,13 +10,8 @@ export const metadata: Metadata = {
 
 export default function NewUmkmPage() {
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-lg font-bold tracking-tight text-slate-900">Tambah UMKM</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Lengkapi informasi usaha, kontak, dan koordinat lokasi.
-        </p>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-8">
+      <Typography variant="h1">Tambah UMKM</Typography>
       <UmkmForm />
     </div>
   );

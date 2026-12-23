@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { DM_Mono, Inter } from "next/font/google";
 
 import { siteConfig } from "@/config/site";
-import "./globals.css";
+import "@/app/globals.css";
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const mono = DM_Mono({ subsets: ["latin"], weight: "400", variable: "--font-dm-mono" });
 
 export const metadata: Metadata = {
   title: {
@@ -13,13 +17,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#047857",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className="h-full scroll-smooth">
-      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">{children}</body>
+    <html lang="id" className={`${sans.variable} ${mono.variable} h-full scroll-smooth`}>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

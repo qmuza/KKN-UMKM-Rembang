@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
 import { siteConfig } from "@/config/site";
-import { getCoordinates } from "@/features/umkm/location";
+import { getCoordinates } from "@/features/umkm/lib/location";
 import type { Umkm } from "@/features/umkm/types";
 
 type UmkmMapCanvasProps = {
@@ -16,18 +16,8 @@ type UmkmMapCanvasProps = {
 
 const villageZoom = 17;
 
-function createMarkerIcon(className: string) {
-  return divIcon({
-    className: "umkm-marker",
-    html: `<div class="${className}"><span>🏪</span></div>`,
-    iconSize: [34, 34],
-    iconAnchor: [17, 34],
-    popupAnchor: [0, -30],
-  });
-}
-
-const markerIcon = createMarkerIcon("umkm-marker-pin");
-const activeMarkerIcon = createMarkerIcon("umkm-marker-pin is-active");
+const markerIcon = divIcon({ className: "map-marker", iconSize: [22, 22] });
+const activeMarkerIcon = divIcon({ className: "map-marker map-marker-active", iconSize: [26, 26] });
 
 function MapFocus({ latitude, longitude }: { latitude: number; longitude: number }) {
   const map = useMap();
@@ -51,7 +41,7 @@ export function UmkmMapCanvas({ umkm, selectedId, onSelect }: UmkmMapCanvasProps
       center={siteConfig.mapCenter}
       zoom={villageZoom}
       scrollWheelZoom
-      className="h-full w-full rounded-xl"
+      className="h-full w-full"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -62,12 +52,13 @@ export function UmkmMapCanvas({ umkm, selectedId, onSelect }: UmkmMapCanvasProps
         <Marker
           key={item.id}
           position={position}
+          title={item.nama}
           icon={item.id === selectedId ? activeMarkerIcon : markerIcon}
           eventHandlers={{ click: () => onSelect(item.id) }}
         >
           <Popup>
-            <strong className="block text-sm text-slate-900">{item.nama}</strong>
-            <span className="text-xs text-slate-500">{item.kategori}</span>
+            <strong className="block text-sm font-medium">{item.nama}</strong>
+            <span className="text-xs text-muted-foreground">{item.kategori}</span>
           </Popup>
         </Marker>
       ))}

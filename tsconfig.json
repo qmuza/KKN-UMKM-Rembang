@@ -23,8 +23,10 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "allowJs": true,
-    "esModuleInterop": true
+    "allowJs": false,
+    "esModuleInterop": true,
+    "noUncheckedSideEffectImports": true,
+    "verbatimModuleSyntax": true
   },
   "include": [
     "next-env.d.ts",

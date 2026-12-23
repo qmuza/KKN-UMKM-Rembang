@@ -1,21 +1,31 @@
+import { Store01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 
-import { buttonClass } from "@/components/button-class";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
-      <p className="text-5xl">🏪</p>
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-        Halaman tidak ditemukan
-      </h1>
-      <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-        Halaman yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
-      </p>
-      <Link href="/" className={cn("mt-6", buttonClass("primary", "md"))}>
-        Kembali ke katalog
-      </Link>
+    <main className="flex flex-1 bg-dots">
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <HugeiconsIcon icon={Store01Icon} aria-hidden="true" strokeWidth={1.75} />
+          </EmptyMedia>
+          <EmptyTitle>Halaman tidak ditemukan</EmptyTitle>
+          <EmptyDescription>
+            Halaman yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
+          </EmptyDescription>
+        </EmptyHeader>
+        <Button render={<Link href="/" />}>Kembali ke katalog</Button>
+      </Empty>
     </main>
   );
 }

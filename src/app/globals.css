@@ -1,64 +1,226 @@
+@layer ui-sdk;
+
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+/* Primitives from shadcn use dark: classes. The app has a light theme only. */
+@custom-variant dark (&:is(.dark *));
+
+/* The design language follows cloudflare.com, with green in place of its orange. */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --brand: #047857;
+  --background: #ffffff;
+  --foreground: #262626;
+  --card: #ffffff;
+  --card-foreground: #262626;
+  --popover: #ffffff;
+  --popover-foreground: #262626;
+  --primary: #047857;
+  --primary-foreground: #ffffff;
+  --secondary: #f9f7f6;
+  --secondary-foreground: #262626;
+  --muted: #f9f7f6;
+  --muted-foreground: #6b6b6b;
+  --accent: #ecf7f2;
+  --accent-foreground: #065f46;
+  --destructive: #c42b1c;
+  --warning: #8f4a00;
+  --border: #ebe9e8;
+  --input: #cfccca;
+  --ring: #047857;
+  --glow: #d9f99d;
+  --radius: 0.5rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --cursor-interactive: pointer;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-dm-mono), monospace;
+  --font-heading: var(--font-sans);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-4xl: 9999px;
 }
 
-* {
-  border-color: #e2e8f0;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-medium tracking-tight;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    cursor: var(--cursor-interactive);
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto;
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+      transition-duration: 0.01ms;
+    }
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+@utility safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+@utility sidebar-width {
+  transition: width 200ms var(--ease-out);
+}
+
+/* The dotted margin outside the page rails. */
+@utility bg-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Dashed vertical lines down both sides of the page. */
+@utility rails {
+  background-image:
+    repeating-linear-gradient(to bottom, var(--border) 0 16px, transparent 16px 32px),
+    repeating-linear-gradient(to bottom, var(--border) 0 16px, transparent 16px 32px);
+  background-position:
+    left top,
+    right top;
+  background-repeat: repeat-y;
+  background-size: 1px 32px;
+}
+
+/* The one saturated surface on a page: green, lit from below through a dot matrix. */
+@utility bg-brand-glow {
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(rgb(255 255 255 / 14%) 1px, transparent 1px),
+    radial-gradient(60% 70% at 50% 115%, var(--glow) 0%, transparent 100%);
+  background-size:
+    6px 6px,
+    auto;
+}
+
+/* Subtle top-lit embossed surface for primary and outline pill buttons. */
+@utility btn-primary-surface {
+  border-color: var(--accent-foreground);
+  background-color: var(--primary);
+  background-image: linear-gradient(to bottom, #059669 0%, var(--primary) 100%);
+  box-shadow:
+    0 1px 2px rgb(6 95 70 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+@utility btn-primary-surface-hover {
+  background-image: linear-gradient(to bottom, var(--primary) 0%, var(--accent-foreground) 100%);
+  box-shadow:
+    0 2px 4px rgb(6 95 70 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.26);
+}
+
+@utility btn-primary-surface-active {
+  background-image: linear-gradient(to bottom, var(--accent-foreground) 0%, var(--primary) 100%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+@utility btn-outline-surface {
+  border-color: var(--input);
+  background-color: var(--background);
+  background-image: linear-gradient(to bottom, var(--background) 0%, var(--secondary) 100%);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+@utility btn-outline-surface-hover {
+  background-image: linear-gradient(to bottom, var(--secondary) 0%, var(--border) 100%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+/* Leaflet builds its own markup, so its parts are styled here. */
 .leaflet-container {
   z-index: 0;
   font-family: var(--font-sans);
 }
 
-.umkm-marker {
-  background: transparent;
-  border: none;
+.map-marker {
+  border: 3px solid var(--background);
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
-.umkm-marker-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px 9999px 9999px 0;
-  background: #047857;
-  border: 3px solid #ffffff;
-  box-shadow: 0 8px 20px rgb(4 120 87 / 35%);
-  transform: rotate(-45deg);
-}
-
-.umkm-marker-pin span {
-  transform: rotate(45deg);
-  font-size: 15px;
-  line-height: 1;
-}
-
-.umkm-marker-pin.is-active {
-  background: #f59e0b;
-  box-shadow: 0 8px 20px rgb(245 158 11 / 45%);
+.map-marker-active {
+  background: var(--foreground);
+  box-shadow:
+    0 0 0 1px var(--foreground),
+    0 0 0 8px rgb(38 38 38 / 15%);
 }

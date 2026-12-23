@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Typography } from "@/components/ui/typography";
 import { UmkmForm } from "@/features/umkm/components/umkm-form";
 import { getUmkmById } from "@/features/umkm/queries";
 
@@ -17,17 +17,8 @@ export default async function EditUmkmPage({ params }: { params: Promise<{ id: s
   if (!umkm) notFound();
 
   return (
-    <div className="space-y-5">
-      <div>
-        <Link
-          href="/admin"
-          className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
-        >
-          ← Kembali ke dashboard
-        </Link>
-        <h1 className="mt-2 text-lg font-bold tracking-tight text-slate-900">Edit UMKM</h1>
-        <p className="mt-1 text-sm text-slate-500">{umkm.nama}</p>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-8">
+      <Typography variant="h1">Edit {umkm.nama}</Typography>
       <UmkmForm initial={umkm} />
     </div>
   );

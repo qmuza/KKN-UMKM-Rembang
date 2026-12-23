@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { ALL_CATEGORIES, filterCatalog, listCategories } from "@/features/umkm/catalog";
-import { demoUmkm } from "@/features/umkm/demo-data";
+import { ALL_CATEGORIES, filterCatalog, listCategories } from "@/features/umkm/lib/catalog";
+import { demoUmkm } from "@/features/umkm/lib/demo-data";
 
 function search(query: string, category = ALL_CATEGORIES) {
   return filterCatalog(demoUmkm, { query, category }).map((item) => item.slug);

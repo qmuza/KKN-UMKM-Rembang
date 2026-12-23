@@ -1,5 +1,6 @@
-import { requireAdmin } from "@/features/auth/session";
-import { demoUmkm } from "@/features/umkm/demo-data";
+import "server-only";
+import { requireAdmin } from "@/features/auth/queries";
+import { demoUmkm } from "@/features/umkm/lib/demo-data";
 import type { Umkm } from "@/features/umkm/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getPublicClient } from "@/lib/supabase/public";

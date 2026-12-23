@@ -1,6 +1,3 @@
-[run]
-bun = true
-
 [fmt]
 printWidth = 100
 sortImports = true
@@ -8,10 +5,14 @@ sortPackageJson = true
 
 [fmt.sortTailwindcss]
 stylesheet = "./src/app/globals.css"
+functions = ["cn", "cva"]
 
 [lint]
 typeAware = true
 maxWarnings = 0
+# Disable comments do nothing. Exceptions live in this file, where a reviewer sees them.
+inlineConfig = false
+plugins = ["./lint/plugin.js", "@shadcn/lint"]
 
 [lint.categories]
 correctness = "error"
@@ -23,5 +24,112 @@ perf = "error"
 "react-perf/*" = "off"
 # TypeScript already checks return types, including calls that end in redirect().
 "consistent-return" = "off"
-"import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
+"import/no-unassigned-import" = ["error", { allow = ["**/*.css", "server-only"] }]
 "jsx-a11y/label-has-associated-control" = ["error", { depth = 3 }]
+
+# A link in Button's render prop takes its label from the button.
+"jsx-a11y/control-has-associated-label" = "off"
+
+# Structure. The rules are in lint/rules.
+"unicorn/filename-case" = ["error", { case = "kebabCase" }]
+"import/no-cycle" = "error"
+"import/no-default-export" = "error"
+"import/no-duplicates" = "error"
+"import/no-namespace" = "error"
+"max-lines" = ["error", { max = 250, skipBlankLines = true, skipComments = true }]
+"max-depth" = ["error", 3]
+"max-params" = ["error", 3]
+"complexity" = ["error", { max = 12 }]
+
+# Types
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-non-null-assertion" = "error"
+"@typescript-eslint/consistent-type-assertions" = ["error", { assertionStyle = "never" }]
+"@typescript-eslint/consistent-type-definitions" = ["error", "type"]
+"@typescript-eslint/consistent-type-imports" = ["error", { fixStyle = "inline-type-imports" }]
+"@typescript-eslint/no-unnecessary-condition" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = "error"
+"@typescript-eslint/prefer-nullish-coalescing" = ["error", { ignorePrimitives = { string = true } }]
+"@typescript-eslint/no-deprecated" = "error"
+
+# One way to write things
+"func-style" = ["error", "declaration", { allowArrowFunctions = false }]
+"prefer-const" = "error"
+"prefer-template" = "error"
+"object-shorthand" = "error"
+"eqeqeq" = "error"
+"no-else-return" = "error"
+"no-nested-ternary" = "error"
+"no-param-reassign" = "error"
+"no-console" = ["error", { allow = ["error"] }]
+"node/no-process-env" = "error"
+"react/jsx-boolean-value" = "error"
+"react/jsx-curly-brace-presence" = "error"
+"react/jsx-fragments" = "error"
+"react/no-array-index-key" = "error"
+"react/self-closing-comp" = "error"
+"no-restricted-syntax" = [
+  "error",
+  { selector = "TSEnumDeclaration", message = "Use a union of string literals." },
+]
+"react/forbid-elements" = [
+  "error",
+  { forbid = [
+    { element = "button", message = "use Button from @/components/ui/button" },
+    { element = "input", message = "use Input or Checkbox from @/components/ui" },
+    { element = "textarea", message = "use Textarea from @/components/ui/textarea" },
+    { element = "select", message = "add a select with `bunx shadcn add select`" },
+    { element = "label", message = "use FieldLabel from @/components/ui/field" },
+    { element = "table", message = "use Table from @/components/ui/table" },
+    { element = "dialog", message = "use AlertDialog from @/components/ui/alert-dialog" },
+    { element = "img", message = "use Image from next/image" },
+    { element = "h1", message = "use Typography from @/components/ui/typography" },
+    { element = "h2", message = "use Typography from @/components/ui/typography" },
+    { element = "h3", message = "use Typography from @/components/ui/typography" },
+    { element = "h4", message = "use Typography from @/components/ui/typography" },
+    { element = "p", message = "use Typography from @/components/ui/typography" },
+  ] },
+]
+
+# Design system. Tokens are in src/app/globals.css.
+"shadcn/no-raw-colors" = ["error", { deny = ["*-white", "*-black"] }]
+"shadcn/no-arbitrary-values" = "error"
+"shadcn/no-inline-styles" = "error"
+"shadcn/no-unknown-classes" = "error"
+"shadcn/require-static-classes" = "error"
+"shadcn/no-restyle" = ["error", { allow = ["layout"] }]
+
+[[lint.overrides]]
+files = ["src/**"]
+rules = { "rembang/file-structure" = "error", "rembang/import-boundaries" = "error", "rembang/ui-craft" = "error" }
+
+[[lint.overrides]]
+files = ["src/features/*/components/*.tsx", "src/components/*.tsx"]
+rules = { "rembang/component-file" = "error" }
+
+[[lint.overrides]]
+files = ["src/features/*/actions.ts", "src/features/*/queries.ts"]
+rules = { "rembang/server-module" = "error" }
+
+# Next.js, Bun plugins and tools look for a default export.
+[[lint.overrides]]
+files = ["src/app/**", "*.config.ts", "lint/**"]
+rules = { "import/no-default-export" = "off" }
+
+[[lint.overrides]]
+files = ["src/config/**", "src/lib/supabase/config.ts"]
+rules = { "node/no-process-env" = "off" }
+
+# shadcn primitives define the design system and stay close to upstream, so updates still apply.
+[[lint.overrides]]
+files = ["src/components/ui/**"]
+[lint.overrides.rules]
+"shadcn/no-restyle" = "off"
+"shadcn/no-arbitrary-values" = "off"
+"react/forbid-elements" = "off"
+"react/no-array-index-key" = "off"
+"import/no-namespace" = "off"
+"eqeqeq" = "off"
+"@typescript-eslint/no-unnecessary-condition" = "off"
+"jsx-a11y/prefer-tag-over-role" = "off"
+"jsx-a11y/label-has-associated-control" = "off"

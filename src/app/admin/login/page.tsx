@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { LockIcon } from "@/components/icons";
+import { Brand } from "@/components/brand";
+import { GridFrame } from "@/components/grid-frame";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
 import { siteConfig } from "@/config/site";
-import { LoginForm } from "@/features/auth/login-form";
-import { getAdminProfile } from "@/features/auth/session";
+import { LoginForm } from "@/features/auth/components/login-form";
+import { getAdminProfile } from "@/features/auth/queries";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
@@ -17,47 +21,57 @@ export default async function LoginPage() {
   if (await getAdminProfile()) redirect("/admin");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 px-4 py-12">
-      <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-emerald-50/80 transition hover:text-white"
-        >
-          <span aria-hidden="true">←</span> Kembali ke katalog
-        </Link>
-
-        <div className="rounded-3xl border border-white/15 bg-white p-7 shadow-2xl shadow-emerald-950/30 sm:p-8">
-          <div className="flex items-center gap-3">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-emerald-700 text-white">
-              <LockIcon className="size-5" />
-            </span>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900">Dashboard Admin</h1>
-              <p className="text-xs text-slate-500">
-                Pengelolaan Katalog UMKM {siteConfig.villageName}
-              </p>
-            </div>
-          </div>
-
-          {!isSupabaseConfigured() ? (
-            <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <p className="font-semibold">Supabase belum dikonfigurasi</p>
-              <p className="mt-1 leading-6">
-                Salin <code>.env.example</code> menjadi <code>.env.local</code>, lalu isi URL dan
-                anon key project Supabase. Setelah itu jalankan migrasi di folder{" "}
-                <code>supabase/migrations</code>.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-6">
-              <LoginForm />
-              <p className="mt-5 text-center text-xs leading-5 text-slate-500">
-                Gunakan akun yang sudah diberi akses administrator.
-              </p>
-            </div>
-          )}
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-40 border-b bg-background/90 safe-top backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-8">
+          <Link href="/">
+            <Brand name={siteConfig.headerBrand} />
+          </Link>
+          <Button variant="outline" render={<Link href="/" />}>
+            Kembali ke katalog
+          </Button>
         </div>
-      </div>
-    </main>
+      </header>
+
+      <main className="flex flex-1 bg-dots">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center bg-background rails px-4 py-12 sm:px-8">
+          <div className="w-full max-w-4xl">
+            <GridFrame className="lg:grid-cols-5">
+              <div className="p-3 lg:col-span-2">
+                <div className="flex h-full min-h-56 flex-col justify-between rounded-xl bg-brand-glow p-8 text-primary-foreground">
+                  <Typography variant="h1" as="div">
+                    Portal admin {siteConfig.villageFullName}
+                  </Typography>
+                  <div className="mt-8 border-t border-primary-foreground/20 pt-4 text-xs text-primary-foreground/80">
+                    {siteConfig.programName} · {siteConfig.copyright}
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-8 sm:p-12 lg:col-span-3">
+                <Typography variant="h1">Masuk ke dashboard</Typography>
+                <div className="mt-8">
+                  {isSupabaseConfigured() ? (
+                    <LoginForm />
+                  ) : (
+                    <Alert variant="warning">
+                      <AlertTitle>Supabase belum dikonfigurasi</AlertTitle>
+                      <AlertDescription>
+                        Salin <code>.env.example</code> menjadi <code>.env.local</code>, lalu isi
+                        URL dan anon key project Supabase. Setelah itu jalankan migrasi di folder{" "}
+                        <code>supabase/migrations</code>.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </div>
+                <div className="mt-6 border-t pt-4">
+                  <Typography variant="muted">Akses khusus perangkat desa terdaftar.</Typography>
+                </div>
+              </div>
+            </GridFrame>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
