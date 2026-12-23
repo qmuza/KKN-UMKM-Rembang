@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { getAdminProfile } from "@/features/auth/session";
+import { getAdminProfile } from "@/features/auth/queries";
 import { getText } from "@/lib/form-data";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSessionClient } from "@/lib/supabase/server";

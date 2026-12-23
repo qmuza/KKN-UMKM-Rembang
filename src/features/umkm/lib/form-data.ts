@@ -4,7 +4,7 @@ import { getText } from "@/lib/form-data";
 type UmkmFormValues = Omit<Umkm, "id" | "slug" | "created_at" | "updated_at">;
 
 export type UmkmFieldErrors = Partial<
-  Record<"nama" | "kategori" | "latitude" | "longitude", string>
+  Record<"nama" | "kategori" | "foto_url" | "latitude" | "longitude", string>
 >;
 
 type ParsedUmkmForm =
@@ -20,16 +20,21 @@ function isWithin(value: number | null, limit: number) {
   return value === null || Math.abs(value) <= limit;
 }
 
-export function parseUmkmForm(formData: FormData): ParsedUmkmForm {
-  const nama = getText(formData, "nama");
-  const kategori = getText(formData, "kategori");
-  const latitude = getCoordinate(formData, "latitude");
-  const longitude = getCoordinate(formData, "longitude");
+export function isSupportedImageUrl(raw: string) {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "https:") return false;
+    return parsed.hostname === "images.unsplash.com" || parsed.hostname.endsWith(".supabase.co");
+  } catch {
+    return false;
+  }
+}
 
-  const fieldErrors: UmkmFieldErrors = {};
-
-  if (!nama) fieldErrors.nama = "Nama usaha wajib diisi.";
-  if (!kategori) fieldErrors.kategori = "Kategori wajib diisi.";
+function validateCoordinates(
+  latitude: number | null,
+  longitude: number | null,
+  fieldErrors: UmkmFieldErrors,
+) {
   if (!isWithin(latitude, 90)) {
     fieldErrors.latitude = "Latitude harus berada di antara -90 dan 90.";
   }
@@ -39,6 +44,23 @@ export function parseUmkmForm(formData: FormData): ParsedUmkmForm {
   if ((latitude === null) !== (longitude === null)) {
     fieldErrors.latitude = "Isi latitude dan longitude sekaligus, atau kosongkan keduanya.";
   }
+}
+
+export function parseUmkmForm(formData: FormData): ParsedUmkmForm {
+  const nama = getText(formData, "nama");
+  const kategori = getText(formData, "kategori");
+  const fotoUrl = getText(formData, "foto_url");
+  const latitude = getCoordinate(formData, "latitude");
+  const longitude = getCoordinate(formData, "longitude");
+
+  const fieldErrors: UmkmFieldErrors = {};
+
+  if (!nama) fieldErrors.nama = "Nama usaha wajib diisi.";
+  if (!kategori) fieldErrors.kategori = "Kategori wajib diisi.";
+  if (fotoUrl && !isSupportedImageUrl(fotoUrl)) {
+    fieldErrors.foto_url = "Gunakan fitur unggah foto atau URL HTTPS dari Supabase / Unsplash.";
+  }
+  validateCoordinates(latitude, longitude, fieldErrors);
 
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
@@ -49,7 +71,7 @@ export function parseUmkmForm(formData: FormData): ParsedUmkmForm {
       deskripsi: getText(formData, "deskripsi") || null,
       alamat: getText(formData, "alamat") || null,
       kontak: getText(formData, "kontak") || null,
-      foto_url: getText(formData, "foto_url") || null,
+      foto_url: fotoUrl || null,
       latitude,
       longitude,
       is_published: formData.get("is_published") === "on",

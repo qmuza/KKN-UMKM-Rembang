@@ -104,23 +104,24 @@ Masuk ke dashboard melalui `/admin/login`.
 bun run dev        # server pengembangan
 bun run build      # build produksi
 bun run start      # menjalankan hasil build
-bun run check      # semua pemeriksaan CI selain build
-bun run lint:fix   # perbaiki masalah lint
-bun run format     # format kode
+bun run verify     # semua pemeriksaan CI selain build
+bun lint --fix     # perbaiki masalah lint
+bun fmt            # format kode
 ```
 
-`bun run check` menjalankan lint, format, typecheck, tes, knip (kode tak terpakai), dan jscpd (kode duplikat).
+`bun run verify` menjalankan `bun lint`, `bun fmt --check`, `bun run typecheck`, `bun test`, `knip` (kode tak terpakai), dan `jscpd` (kode duplikat).
 
 ## Struktur proyek
 
 ```text
+lint/             # plugin lint khusus (struktur file, batas impor, server module)
 src/
   app/            # route; hanya menyusun komponen fitur
   features/
     auth/         # sesi admin, login, logout
     home/         # bagian halaman publik
-    umkm/         # query, server action, validasi form, katalog, peta
-  components/     # komponen UI bersama
+    umkm/         # queries.ts, actions.ts, types.ts, components/, lib/
+  components/     # komponen UI bersama dan primitif shadcn di components/ui/
   config/site.ts  # identitas desa dari environment variable
   lib/            # helper umum dan client Supabase
   proxy.ts        # refresh sesi dan proteksi /admin
@@ -130,7 +131,7 @@ supabase/
 
 ## Sumber data
 
-Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigurasi, halaman publik menampilkan data contoh dari `src/features/umkm/demo-data.ts`.
+Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigurasi, halaman publik menampilkan data contoh dari `src/features/umkm/lib/demo-data.ts`.
 
 | Kolom                      | Tipe             | Keterangan               |
 | -------------------------- | ---------------- | ------------------------ |

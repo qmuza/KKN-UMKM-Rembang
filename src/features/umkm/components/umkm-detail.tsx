@@ -1,18 +1,18 @@
-import Image from "next/image";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
-import { buttonClass } from "@/components/button-class";
-import { CloseIcon } from "@/components/icons";
-import { directionsLink, getCoordinates } from "@/features/umkm/location";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Typography } from "@/components/ui/typography";
+import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
+import { directionsLink, getCoordinates } from "@/features/umkm/lib/location";
+import { whatsappLink } from "@/features/umkm/lib/whatsapp";
 import type { Umkm } from "@/features/umkm/types";
-import { whatsappLink } from "@/features/umkm/whatsapp";
 
 type UmkmDetailProps = {
   umkm: Umkm;
   onClose: () => void;
 };
-
-const unavailableClass =
-  "flex h-9 items-center justify-center rounded-lg bg-slate-100 px-3 text-xs font-medium text-slate-400";
 
 export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
   const contactHref = whatsappLink(umkm.kontak);
@@ -20,65 +20,51 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
 
   return (
     <div>
-      <div className="flex items-start gap-3">
-        <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-          {umkm.foto_url ? (
-            <Image
-              src={umkm.foto_url}
-              alt={`Foto ${umkm.nama}`}
-              fill
-              sizes="56px"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-xl">🏪</div>
-          )}
+      <div className="flex items-start gap-4">
+        <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border">
+          <UmkmPhoto umkm={umkm} sizes="64px" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold tracking-wide text-emerald-700 uppercase">
-            {umkm.kategori}
-          </p>
-          <h3 className="truncate font-semibold text-slate-900">{umkm.nama}</h3>
-          <p className="truncate text-xs text-slate-500">{umkm.alamat || "Alamat belum diisi"}</p>
+          <Badge variant="outline">{umkm.kategori}</Badge>
+          <Typography variant="h3" clamp="truncate" className="mt-1">
+            {umkm.nama}
+          </Typography>
+          <Typography variant="muted" clamp="truncate">
+            {umkm.alamat || "Alamat belum diisi"}
+          </Typography>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup detail"
-          className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-        >
-          <CloseIcon className="size-4" />
-        </button>
+        <Button variant="ghost" size="icon-sm" aria-label="Tutup detail" onClick={onClose}>
+          <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" strokeWidth={2} />
+        </Button>
       </div>
 
-      <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">
+      <Typography variant="muted" clamp={3} className="mt-4">
         {umkm.deskripsi || "Belum ada deskripsi usaha."}
-      </p>
+      </Typography>
 
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {contactHref ? (
-          <a
-            href={contactHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClass("primary", "sm")}
-          >
+          <Button render={<a href={contactHref} target="_blank" rel="noopener noreferrer" />}>
             Hubungi via WhatsApp
-          </a>
+          </Button>
         ) : (
-          <span className={unavailableClass}>Kontak belum tersedia</span>
+          <Button disabled variant="secondary">
+            Kontak belum tersedia
+          </Button>
         )}
         {coordinates ? (
-          <a
-            href={directionsLink(coordinates)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-9 items-center justify-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800"
+          <Button
+            variant="outline"
+            render={
+              <a href={directionsLink(coordinates)} target="_blank" rel="noopener noreferrer" />
+            }
           >
             Buka Google Maps
-          </a>
+          </Button>
         ) : (
-          <span className={unavailableClass}>Koordinat belum diisi</span>
+          <Button disabled variant="secondary">
+            Koordinat belum diisi
+          </Button>
         )}
       </div>
     </div>

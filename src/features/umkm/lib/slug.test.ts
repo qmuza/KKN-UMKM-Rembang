@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { slugify } from "@/features/umkm/slug";
+import { slugify } from "@/features/umkm/lib/slug";
 
 test("turns a business name into a URL-safe slug", () => {
   expect(slugify("  Kedai Kopi & Café #1! ")).toBe("kedai-kopi-cafe-1");
