@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured, getSupabaseConfig } from "@/lib/supabase/config";
+import { type NextRequest, NextResponse } from "next/server";
+
+import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {
@@ -12,40 +13,24 @@ export async function proxy(request: NextRequest) {
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
+      getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => {
+        for (const { name, value } of cookiesToSet) {
           request.cookies.set(name, value);
-        });
+        }
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
+        for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, options);
-        });
+        }
       },
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes the session. Role checks live in requireAdmin().
+  const { data } = await supabase.auth.getClaims();
 
-  const { pathname } = request.nextUrl;
-  const isLoginPage = pathname === "/admin/login";
-
-  if (!user && !isLoginPage) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/admin/login";
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (user && isLoginPage) {
-    const adminUrl = request.nextUrl.clone();
-    adminUrl.pathname = "/admin";
-    adminUrl.search = "";
-    return NextResponse.redirect(adminUrl);
+  if (!data && request.nextUrl.pathname !== "/admin/login") {
+    return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
   return response;

@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+import { StoreIcon } from "@/components/icons";
 import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
@@ -8,23 +10,10 @@ export function SiteFooter() {
         <div>
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="size-4"
-              >
-                <path d="M3 9.5 5.2 4h13.6L21 9.5" />
-                <path d="M4 9.5h16V20H4z" />
-                <path d="M9 20v-5h6v5" />
-              </svg>
+              <StoreIcon className="size-4" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">
-                {siteConfig.appName}
-              </p>
+              <p className="text-sm font-semibold text-slate-900">{siteConfig.appName}</p>
               <p className="text-xs text-slate-500">
                 {siteConfig.programName} · {siteConfig.villageFullName}
                 {siteConfig.regency ? `, ${siteConfig.regency}` : ""}
@@ -32,8 +21,8 @@ export function SiteFooter() {
             </div>
           </div>
           <p className="mt-4 max-w-md text-sm leading-6 text-slate-600">
-            Media promosi dan pemetaan usaha lokal yang terintegrasi dalam satu
-            halaman. Data UMKM dikelola oleh administrator desa.
+            Media promosi dan pemetaan usaha lokal yang terintegrasi dalam satu halaman. Data UMKM
+            dikelola oleh administrator desa.
           </p>
         </div>
 

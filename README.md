@@ -23,12 +23,12 @@ Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memf
 
 ## Menjalankan proyek
 
-Prasyarat: Node.js 20+ dan akun Supabase.
+Prasyarat: [Bun](https://bun.com) 1.5+. Tanpa konfigurasi Supabase, katalog menampilkan data contoh dan dashboard admin tidak dapat dipakai.
 
 ```bash
-npm install
+bun install
 cp .env.example .env.local
-npm run dev
+bun run dev
 ```
 
 Buka `http://localhost:3000`.
@@ -50,17 +50,17 @@ NEXT_PUBLIC_MAP_CENTER_LAT=-2.5489
 NEXT_PUBLIC_MAP_CENTER_LNG=118.0149
 ```
 
-| Variabel | Keterangan |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL Supabase. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/public key Supabase. |
-| `NEXT_PUBLIC_VILLAGE_NAME` | Nama desa tanpa kata "Desa". Contoh: `Sukamaju`. |
-| `NEXT_PUBLIC_VILLAGE_TYPE` | Jenis wilayah: `Desa` atau `Kelurahan`. |
-| `NEXT_PUBLIC_DISTRICT` | Nama kecamatan tanpa kata "Kecamatan". |
-| `NEXT_PUBLIC_REGENCY` | Nama kabupaten tanpa kata "Kabupaten". |
-| `NEXT_PUBLIC_PROGRAM_NAME` | Nama program KKN yang ditampilkan di halaman publik. |
-| `NEXT_PUBLIC_MAP_CENTER_LAT` | Latitude pusat awal peta. |
-| `NEXT_PUBLIC_MAP_CENTER_LNG` | Longitude pusat awal peta. |
+| Variabel                        | Keterangan                                           |
+| ------------------------------- | ---------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Project URL Supabase.                                |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/public key Supabase.                            |
+| `NEXT_PUBLIC_VILLAGE_NAME`      | Nama desa tanpa kata "Desa". Contoh: `Sukamaju`.     |
+| `NEXT_PUBLIC_VILLAGE_TYPE`      | Jenis wilayah: `Desa` atau `Kelurahan`.              |
+| `NEXT_PUBLIC_DISTRICT`          | Nama kecamatan tanpa kata "Kecamatan".               |
+| `NEXT_PUBLIC_REGENCY`           | Nama kabupaten tanpa kata "Kabupaten".               |
+| `NEXT_PUBLIC_PROGRAM_NAME`      | Nama program KKN yang ditampilkan di halaman publik. |
+| `NEXT_PUBLIC_MAP_CENTER_LAT`    | Latitude pusat awal peta.                            |
+| `NEXT_PUBLIC_MAP_CENTER_LNG`    | Longitude pusat awal peta.                           |
 
 Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deployment/build sendiri dengan env yang sesuai.
 
@@ -101,59 +101,50 @@ Masuk ke dashboard melalui `/admin/login`.
 ## Perintah
 
 ```bash
-npm run dev        # server pengembangan
-npm run build      # build produksi
-npm run start      # menjalankan hasil build
-npm run lint       # ESLint
-npm run typecheck  # cek TypeScript
+bun run dev        # server pengembangan
+bun run build      # build produksi
+bun run start      # menjalankan hasil build
+bun run check      # semua pemeriksaan CI selain build
+bun run lint:fix   # perbaiki masalah lint
+bun run format     # format kode
 ```
+
+`bun run check` menjalankan lint, format, typecheck, tes, knip (kode tak terpakai), dan jscpd (kode duplikat).
 
 ## Struktur proyek
 
 ```text
 src/
-  app/
-    page.tsx                     # halaman publik katalog + peta
-    admin/
-      login/page.tsx             # login admin
-      (protected)/               # halaman yang wajib login admin
-        layout.tsx
-        page.tsx                 # dashboard daftar UMKM
-        umkm/new/page.tsx        # tambah UMKM
-        umkm/[id]/edit/page.tsx  # edit UMKM
-      actions.ts                 # server actions auth & CRUD
-  components/
-    umkm/                        # katalog, kartu, peta
-    admin/                       # form & komponen dashboard
-  config/
-    site.ts                      # identitas desa dari environment variable
-  lib/
-    supabase/                    # client Supabase (browser/server/public)
-    data/umkm.ts                 # query data UMKM
-    auth.ts                      # cek user & role admin
-    types.ts
-  proxy.ts                       # refresh sesi & proteksi /admin
+  app/            # route; hanya menyusun komponen fitur
+  features/
+    auth/         # sesi admin, login, logout
+    home/         # bagian halaman publik
+    umkm/         # query, server action, validasi form, katalog, peta
+  components/     # komponen UI bersama
+  config/site.ts  # identitas desa dari environment variable
+  lib/            # helper umum dan client Supabase
+  proxy.ts        # refresh sesi dan proteksi /admin
 supabase/
-  migrations/                    # skema database + RLS + storage
+  migrations/     # skema database + RLS + storage
 ```
 
 ## Sumber data
 
-Semua data UMKM berasal dari tabel `umkm` di Supabase. Tidak ada data contoh yang di-hardcode di aplikasi. Jika database masih kosong atau Supabase belum dikonfigurasi, halaman publik menampilkan status kosong dan dashboard admin dapat digunakan untuk menambah data pertama.
+Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigurasi, halaman publik menampilkan data contoh dari `src/features/umkm/demo-data.ts`.
 
-| Kolom | Tipe | Keterangan |
-| --- | --- | --- |
-| `id` | uuid | Primary key |
-| `nama` | text | Nama usaha |
-| `slug` | text | Identifier unik |
-| `kategori` | text | Kategori usaha |
-| `deskripsi` | text | Deskripsi singkat |
-| `alamat` | text | Alamat usaha |
-| `kontak` | text | Nomor WhatsApp/kontak |
-| `foto_url` | text | URL foto produk |
-| `latitude`, `longitude` | double precision | Koordinat peta |
-| `is_published` | boolean | Tampil di katalog publik |
-| `created_at`, `updated_at` | timestamptz | Audit waktu |
+| Kolom                      | Tipe             | Keterangan               |
+| -------------------------- | ---------------- | ------------------------ |
+| `id`                       | uuid             | Primary key              |
+| `nama`                     | text             | Nama usaha               |
+| `slug`                     | text             | Identifier unik          |
+| `kategori`                 | text             | Kategori usaha           |
+| `deskripsi`                | text             | Deskripsi singkat        |
+| `alamat`                   | text             | Alamat usaha             |
+| `kontak`                   | text             | Nomor WhatsApp/kontak    |
+| `foto_url`                 | text             | URL foto produk          |
+| `latitude`, `longitude`    | double precision | Koordinat peta           |
+| `is_published`             | boolean          | Tampil di katalog publik |
+| `created_at`, `updated_at` | timestamptz      | Audit waktu              |
 
 ## Deployment per desa
 

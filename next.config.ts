@@ -1,22 +1,24 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  reactCompiler: true,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "**.supabase.co" },
-      { protocol: "http", hostname: "127.0.0.1" },
-      { protocol: "http", hostname: "localhost" },
     ],
   },
   turbopack: {
-    root: process.cwd(),
+    root: import.meta.dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
     },
+  },
+  experimental: {
+    turbopackRustReactCompiler: true,
   },
 };
 

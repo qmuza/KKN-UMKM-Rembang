@@ -1,0 +1,27 @@
+[run]
+bun = true
+
+[fmt]
+printWidth = 100
+sortImports = true
+sortPackageJson = true
+
+[fmt.sortTailwindcss]
+stylesheet = "./src/app/globals.css"
+
+[lint]
+typeAware = true
+maxWarnings = 0
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+perf = "error"
+
+[lint.rules]
+# React Compiler memoizes props and callbacks.
+"react-perf/*" = "off"
+# TypeScript already checks return types, including calls that end in redirect().
+"consistent-return" = "off"
+"import/no-unassigned-import" = ["error", { allow = ["**/*.css"] }]
+"jsx-a11y/label-has-associated-control" = ["error", { depth = 3 }]
