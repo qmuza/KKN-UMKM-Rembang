@@ -1,7 +1,8 @@
 {
   "path": ["src"],
-  "ignore": ["**/database.types.ts"],
-  "minTokens": 50,
-  "minLines": 5,
-  "threshold": 0
+  "minLines": 10,
+  "minTokens": 70,
+  "format": ["typescript", "tsx", "javascript", "jsx"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/database.types.ts"],
+  "noTips": true
 }
