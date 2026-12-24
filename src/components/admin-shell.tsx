@@ -54,7 +54,7 @@ function SidebarNav({
             onClick={onNavigate}
             className={cn(
               "flex h-8.5 items-center gap-3 overflow-hidden rounded-lg px-2.5 font-medium outline-none focus-visible:outline-2 focus-visible:outline-ring lg:sidebar-link",
-              active ? "bg-foreground/6" : "hover:bg-foreground/6",
+              active ? "bg-foreground/6" : "hover:bg-foreground/6 active:bg-foreground/6",
             )}
           >
             <HugeiconsIcon

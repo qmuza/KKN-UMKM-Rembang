@@ -189,7 +189,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
         <DrawerContent>
           <DrawerTitle className="sr-only">{selected?.nama ?? "Detail UMKM"}</DrawerTitle>
           {selected && (
-            <div className="overflow-y-auto p-4">
+            <div className="overflow-y-auto overscroll-contain p-4">
               <UmkmDetail umkm={selected} onClose={() => setSheetOpen(false)} />
             </div>
           )}

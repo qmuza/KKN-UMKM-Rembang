@@ -26,7 +26,7 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
     <article
       className={cn(
         "relative flex min-w-0 gap-4 p-4 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset sm:flex-col sm:gap-3",
-        isActive ? "bg-muted" : "hover:bg-elevated",
+        isActive ? "bg-muted" : "hover:bg-elevated active:bg-muted",
       )}
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-lg border sm:aspect-3/2 sm:h-auto sm:w-full">

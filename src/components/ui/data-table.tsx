@@ -103,7 +103,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        "group/sort -ml-2 inline-flex h-7 items-center gap-1 rounded-md px-2 font-semibold transition-colors duration-150 outline-none select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+        "group/sort -ml-2 inline-flex h-7 items-center gap-1 rounded-md px-2 font-semibold transition-[scale,background-color] duration-150 ease-out outline-none select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97]",
         className,
       )}
     >

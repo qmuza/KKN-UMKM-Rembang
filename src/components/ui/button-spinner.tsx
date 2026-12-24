@@ -28,12 +28,12 @@ export function ButtonContent({
       data-loading={loading ? "" : undefined}
       className="group/button-icon relative inline-flex shrink-0 gap-[inherit]"
     >
-      <span className="inline-flex items-center gap-[inherit] transition-[opacity,translate] duration-180 group-data-[loading]/button-icon:-translate-y-1 group-data-[loading]/button-icon:opacity-0 motion-reduce:transition-none">
+      <span className="inline-flex items-center gap-[inherit] transition-[opacity,translate] duration-180 ease-out group-data-[loading]/button-icon:-translate-y-1 group-data-[loading]/button-icon:opacity-0 motion-reduce:transition-none">
         {icon ?? children}
       </span>
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex translate-y-1 items-center justify-center opacity-0 transition-[opacity,translate] duration-180 group-data-[loading]/button-icon:translate-y-0 group-data-[loading]/button-icon:opacity-100 motion-reduce:transition-none"
+        className="absolute inset-0 flex translate-y-1 items-center justify-center opacity-0 transition-[opacity,translate] duration-180 ease-out group-data-[loading]/button-icon:translate-y-0 group-data-[loading]/button-icon:opacity-100 motion-reduce:transition-none"
       >
         <HugeiconsIcon
           icon={Loading02Icon}

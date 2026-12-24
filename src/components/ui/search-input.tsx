@@ -73,11 +73,27 @@ export function SearchInput({
           placeholder={placeholder}
           className="h-full w-full min-w-0 bg-transparent px-2 text-lg outline-none placeholder:text-placeholder md:text-base [&::-webkit-search-cancel-button]:hidden"
         />
-        {value ? (
+        {/* Both stay mounted and share one spot, so quick typing and clearing never makes it jump. */}
+        <span className="relative size-5 shrink-0">
+          {shortcut && (
+            <kbd
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 hidden items-center justify-center rounded-sm bg-muted text-xs text-muted-foreground transition-[scale,opacity] duration-150 ease-out sm:flex",
+                value && "scale-90 opacity-0 duration-100",
+              )}
+            >
+              /
+            </kbd>
+          )}
           <ButtonPrimitive
             type="button"
             aria-label="Hapus pencarian"
-            className="relative inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground transition-colors duration-150 outline-none after:absolute after:-inset-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            inert={!value}
+            className={cn(
+              "absolute inset-0 flex items-center justify-center rounded-sm bg-muted text-muted-foreground transition-[scale,opacity,color] duration-150 ease-out outline-none after:absolute after:-inset-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+              !value && "scale-90 opacity-0 duration-100",
+            )}
             onClick={() => {
               onValueChange("");
               inputRef.current?.focus();
@@ -90,16 +106,7 @@ export function SearchInput({
               className="size-3"
             />
           </ButtonPrimitive>
-        ) : (
-          shortcut && (
-            <kbd
-              aria-hidden="true"
-              className="hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-muted px-1 text-xs text-muted-foreground sm:inline-flex"
-            >
-              /
-            </kbd>
-          )
-        )}
+        </span>
       </div>
       {endAddon && (
         <div className="flex h-full shrink-0 items-center border-l border-input">{endAddon}</div>

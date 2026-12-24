@@ -177,14 +177,15 @@
     }
   }
 
+  /* Fades and colors stay, and nothing moves. Utilities come later, so this needs !important. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      scroll-behavior: auto;
-      animation-duration: 0.01ms;
-      animation-iteration-count: 1;
-      transition-duration: 0.01ms;
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-property: opacity, color, background-color, border-color !important;
     }
   }
 }
@@ -467,8 +468,11 @@
     background-color 150ms var(--ease-out);
 }
 
-.map-marker:hover::after {
-  transform: scale(1.15);
+/* A tap would leave the marker in its hover state. */
+@media (hover: hover) {
+  .map-marker:hover::after {
+    transform: scale(1.15);
+  }
 }
 
 .map-marker:focus-visible {
