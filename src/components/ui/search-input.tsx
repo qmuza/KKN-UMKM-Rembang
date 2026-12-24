@@ -7,8 +7,6 @@ import { Input as InputPrimitive } from "@ui-sdk/react/input";
 import { cn } from "cn";
 import { useEffect, useRef } from "react";
 
-import { Button } from "@/components/ui/button";
-
 type SearchInputProps = {
   value: string;
   onValueChange: (value: string) => void;
@@ -76,19 +74,22 @@ export function SearchInput({
           className="h-full w-full min-w-0 bg-transparent px-2 text-lg outline-none placeholder:text-placeholder md:text-base [&::-webkit-search-cancel-button]:hidden"
         />
         {value ? (
-          <Button
+          <ButtonPrimitive
             type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="-mr-2"
             aria-label="Hapus pencarian"
+            className="relative inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground transition-colors duration-150 outline-none after:absolute after:-inset-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => {
               onValueChange("");
               inputRef.current?.focus();
             }}
           >
-            <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" strokeWidth={2} />
-          </Button>
+            <HugeiconsIcon
+              icon={Cancel01Icon}
+              aria-hidden="true"
+              strokeWidth={2}
+              className="size-3"
+            />
+          </ButtonPrimitive>
         ) : (
           shortcut && (
             <kbd
