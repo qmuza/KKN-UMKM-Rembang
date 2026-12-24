@@ -1,6 +1,6 @@
 "use client";
 
-import { Delete02Icon, ImageUploadIcon, Store01Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, Image01Icon, ImageUploadIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 import { useRef } from "react";
@@ -31,7 +31,7 @@ export function UmkmPhotoField({ previewUrl, error, onChoose, onRemove }: UmkmPh
     <Field className="sm:col-span-2">
       <FieldLabel htmlFor="foto">Foto produk (opsional)</FieldLabel>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative aspect-3/2 w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-48">
+        <div className="relative aspect-3/2 w-full shrink-0 overflow-hidden rounded-lg border bg-elevated sm:w-48">
           {previewUrl ? (
             <Image
               src={previewUrl}
@@ -44,7 +44,7 @@ export function UmkmPhotoField({ previewUrl, error, onChoose, onRemove }: UmkmPh
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground">
               <HugeiconsIcon
-                icon={Store01Icon}
+                icon={Image01Icon}
                 aria-hidden="true"
                 className="size-8"
                 strokeWidth={1.25}

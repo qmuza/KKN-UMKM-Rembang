@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { FilterMenu } from "@/components/filter-menu";
 import { GridFrame } from "@/components/grid-frame";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import {
   Empty,
   EmptyDescription,
@@ -14,8 +15,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { SearchInput } from "@/components/ui/search-input";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { Typography } from "@/components/ui/typography";
 import { UmkmCard } from "@/features/umkm/components/umkm-card";
 import { UmkmDetail } from "@/features/umkm/components/umkm-detail";
 import { UmkmMap } from "@/features/umkm/components/umkm-map";
@@ -81,79 +80,73 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
 
   return (
     <>
-      <div className="sm:px-8">
-        <GridFrame className="lg:grid-cols-5">
-          <div className="min-w-0 lg:col-span-3">
-            <div className="border-b p-4">
-              <SearchInput
-                label="Cari UMKM"
-                value={query}
-                onValueChange={handleSearch}
-                placeholder="Cari usaha, produk, atau dusun"
-                shortcut
-                endAddon={
-                  <FilterMenu
-                    label="Filter kategori"
-                    value={category}
-                    options={listCategories(data).map((item) => ({ value: item, label: item }))}
-                    onValueChange={handleCategory}
-                  />
-                }
-              />
-              <output className="sr-only">{filtered.length} usaha ditemukan</output>
-            </div>
+      <GridFrame className="lg:grid-cols-5">
+        <div className="min-w-0 lg:col-span-3">
+          <div className="border-b p-4">
+            <SearchInput
+              label="Cari UMKM"
+              value={query}
+              onValueChange={handleSearch}
+              placeholder="Cari usaha, produk, atau dusun"
+              shortcut
+              endAddon={
+                <FilterMenu
+                  label="Filter kategori"
+                  value={category}
+                  options={listCategories(data).map((item) => ({ value: item, label: item }))}
+                  onValueChange={handleCategory}
+                />
+              }
+            />
+            <output className="sr-only">{filtered.length} usaha ditemukan</output>
+          </div>
 
-            {filtered.length === 0 ? (
-              <EmptyCatalog hasData={data.length > 0} />
-            ) : (
-              <div className="-mb-px grid *:border-b sm:grid-cols-2 sm:*:odd:border-r">
-                {filtered.map((item) => (
-                  <UmkmCard
-                    key={item.id}
-                    umkm={item}
-                    isActive={item.id === selectedId}
-                    onSelect={handleSelect}
-                  />
-                ))}
+          {filtered.length === 0 ? (
+            <EmptyCatalog hasData={data.length > 0} />
+          ) : (
+            <div className="-mb-px grid *:border-b sm:grid-cols-2 sm:*:odd:border-r">
+              {filtered.map((item) => (
+                <UmkmCard
+                  key={item.id}
+                  umkm={item}
+                  isActive={item.id === selectedId}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <aside className="max-lg:order-first lg:col-span-2">
+          <div className="relative h-64 lg:map-panel">
+            <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
+            {selected && (
+              <div className="absolute inset-x-3 bottom-10 rounded-xl bg-popover p-4 shadow-lg ring-1 ring-line transition duration-200 ease-out max-lg:hidden starting:translate-y-2 starting:opacity-0">
+                <UmkmDetail umkm={selected} onClose={handleClose} />
               </div>
             )}
           </div>
+        </aside>
+      </GridFrame>
 
-          <aside className="lg:col-span-2">
-            <div className="lg:sticky lg:top-16">
-              <div className="h-96 border-b lg:h-128">
-                <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
-              </div>
-              <div className="p-4 max-lg:hidden">
-                {selected ? (
-                  <UmkmDetail umkm={selected} onClose={handleClose} />
-                ) : (
-                  <Typography variant="muted" align="center" className="my-6">
-                    Pilih usaha untuk melihat kontak dan lokasinya.
-                  </Typography>
-                )}
-              </div>
-            </div>
-          </aside>
-        </GridFrame>
-      </div>
-
-      <Sheet
+      <Drawer
         open={Boolean(selected && sheetOpen)}
-        onOpenChange={(open) => {
-          setSheetOpen(open);
+        onOpenChange={setSheetOpen}
+        // The selection outlives the open state, so the details stay put while the drawer slides out.
+        onOpenChangeComplete={(open) => {
           if (!open) setSelectedId(null);
         }}
+        showSwipeHandle
       >
-        <SheetContent side="bottom" showCloseButton={false}>
-          <SheetTitle className="sr-only">{selected?.nama ?? "Detail UMKM"}</SheetTitle>
+        <DrawerContent>
+          <DrawerTitle className="sr-only">{selected?.nama ?? "Detail UMKM"}</DrawerTitle>
           {selected && (
-            <div className="p-4">
-              <UmkmDetail umkm={selected} onClose={handleClose} />
+            <div className="overflow-y-auto p-4">
+              <UmkmDetail umkm={selected} onClose={() => setSheetOpen(false)} />
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/u
 
 export default function AdminError({ retry }: { retry: () => void }) {
   return (
-    <main className="flex min-h-dvh bg-dots">
+    <main className="flex min-h-dvh bg-canvas bg-dots">
       <Empty>
         <EmptyHeader>
           <EmptyTitle>Halaman gagal dimuat</EmptyTitle>

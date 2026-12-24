@@ -5,9 +5,9 @@ import * as React from "react";
 const typographyVariants = cva("", {
   variants: {
     variant: {
-      display: "text-3xl font-semibold tracking-tight text-balance sm:text-5xl",
-      h1: "text-2xl font-semibold tracking-tight text-balance",
-      h2: "text-2xl font-semibold tracking-tight text-balance",
+      display: "font-heading text-display font-medium text-balance sm:text-display-lg",
+      h1: "font-heading text-2xl font-semibold tracking-tight text-balance",
+      h2: "font-heading text-2xl font-semibold tracking-tight text-balance",
       h3: "text-lg font-semibold",
       h4: "text-base font-semibold",
       lead: "text-lg text-pretty text-muted-foreground",

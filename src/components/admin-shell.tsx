@@ -14,13 +14,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 type AdminShellProps = {
   brandName: string;
@@ -48,13 +49,12 @@ function SidebarNav({
             key={href}
             href={href}
             title={collapsed ? label : undefined}
-            aria-label={collapsed ? label : undefined}
             aria-current={active ? "page" : undefined}
+            data-collapsed={collapsed}
             onClick={onNavigate}
             className={cn(
-              "flex h-8.5 items-center rounded-lg font-medium transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-ring",
-              collapsed ? "justify-center px-0" : "gap-2.5 px-3",
-              active ? "bg-muted" : "hover:bg-muted",
+              "flex h-8.5 items-center gap-3 overflow-hidden rounded-lg px-2.5 font-medium outline-none focus-visible:outline-2 focus-visible:outline-ring lg:sidebar-link",
+              active ? "bg-foreground/6" : "hover:bg-foreground/6",
             )}
           >
             <HugeiconsIcon
@@ -63,7 +63,7 @@ function SidebarNav({
               className="size-4 shrink-0"
               strokeWidth={1.75}
             />
-            {!collapsed && <span className="truncate">{label}</span>}
+            <span className="truncate">{label}</span>
           </Link>
         );
       })}
@@ -88,57 +88,36 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
   }, []);
 
   return (
-    <div className="flex min-h-dvh bg-background">
-      <aside
-        className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-background sidebar-width lg:flex",
-          collapsed ? "w-14" : "w-60",
-        )}
-      >
-        <div
-          className={cn(
-            "flex h-14 shrink-0 items-center border-b",
-            collapsed ? "justify-center px-2" : "px-4",
-          )}
-        >
-          <Link href="/admin" className="min-w-0" aria-label={brandName}>
-            {collapsed ? (
-              <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <HugeiconsIcon
-                  icon={Store01Icon}
-                  aria-hidden="true"
-                  className="size-4"
-                  strokeWidth={1.75}
-                />
-              </span>
-            ) : (
+    <div className="min-h-dvh bg-canvas">
+      <aside className="fixed inset-y-0 left-0 sidebar-width max-lg:hidden">
+        <div className="flex h-full flex-col">
+          <div className="flex h-14 shrink-0 items-center border-b px-3">
+            <Link href="/admin" className="min-w-0" aria-label={brandName}>
               <Brand name={brandName} />
-            )}
-          </Link>
-        </div>
+            </Link>
+          </div>
 
-        <SidebarNav pathname={pathname} collapsed={collapsed} />
+          <SidebarNav pathname={pathname} collapsed={collapsed} />
 
-        <div
-          className={cn(
-            "mt-auto flex h-12 shrink-0 items-center border-t",
-            collapsed ? "justify-center px-2" : "px-3",
-          )}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
-            aria-expanded={!collapsed}
-            onClick={() => setCollapsed((prev) => !prev)}
-          >
-            <HugeiconsIcon icon={SidebarLeftIcon} aria-hidden="true" strokeWidth={1.75} />
-          </Button>
+          <div className="flex h-12 shrink-0 items-center border-t px-2.75">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed((prev) => !prev)}
+            >
+              <HugeiconsIcon icon={SidebarLeftIcon} aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+          </div>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        data-collapsed={collapsed}
+        className="relative flex min-h-dvh min-w-0 flex-col bg-background lg:beside-sidebar lg:border-l"
+      >
         <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-4 border-b bg-background px-4 safe-top sm:px-6">
           <div className="flex min-w-0 items-center gap-2 lg:hidden">
             <Button
@@ -167,6 +146,7 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
             >
               <span className="max-sm:sr-only">Lihat situs</span>
             </Button>
+            <ThemeToggle size="icon-sm" />
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={<Button variant="ghost" size="icon-sm" aria-label="Menu akun" />}
@@ -183,9 +163,9 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
         </main>
       </div>
 
-      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" showCloseButton={false}>
-          <SheetTitle className="sr-only">Menu admin</SheetTitle>
+      <Drawer open={mobileOpen} onOpenChange={setMobileOpen} swipeDirection="left">
+        <DrawerContent>
+          <DrawerTitle className="sr-only">Menu admin</DrawerTitle>
           <div className="flex flex-1 flex-col">
             <div className="flex h-14 items-center border-b px-4">
               <Link href="/admin" className="min-w-0" onClick={() => setMobileOpen(false)}>
@@ -198,8 +178,8 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
               onNavigate={() => setMobileOpen(false)}
             />
           </div>
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }

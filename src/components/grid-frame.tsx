@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-const node = "absolute size-3 rounded-sm border bg-background max-sm:hidden";
+const node = "absolute size-3 rounded-xs border bg-background max-sm:hidden";
 
 type GridFrameProps = {
   className?: string;

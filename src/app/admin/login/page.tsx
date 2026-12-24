@@ -20,7 +20,7 @@ export default async function LoginPage() {
   if ((await getAdminStatus()) === "admin") redirect("/admin");
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-dots px-4 py-12">
+    <main className="flex min-h-dvh items-center justify-center bg-canvas bg-dots px-4 py-12">
       <div className="w-full max-w-sm">
         <Card>
           <CardHeader>

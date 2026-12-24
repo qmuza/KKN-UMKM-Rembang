@@ -2,9 +2,10 @@
 
 import { divIcon, type Marker as LeafletMarker } from "leaflet";
 import { useEffect, useRef } from "react";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { Marker, useMap, useMapEvents } from "react-leaflet";
 
 import { siteConfig } from "@/config/site";
+import { BaseMap } from "@/features/umkm/components/base-map";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type LocationPickerCanvasProps = {
@@ -13,7 +14,7 @@ type LocationPickerCanvasProps = {
 };
 
 const villageZoom = 17;
-const pickerIcon = divIcon({ className: "map-marker map-marker-active", iconSize: [26, 26] });
+const pickerIcon = divIcon({ className: "map-marker map-marker-active", iconSize: [28, 28] });
 
 function roundCoord(value: number) {
   return Number(value.toFixed(6));
@@ -50,16 +51,11 @@ export function LocationPickerCanvas({ position, onChange }: LocationPickerCanva
   const markerRef = useRef<LeafletMarker | null>(null);
 
   return (
-    <MapContainer
+    <BaseMap
       center={position ?? siteConfig.mapCenter}
       zoom={position ? villageZoom : siteConfig.mapZoom}
-      scrollWheelZoom
-      className="h-full w-full cursor-crosshair"
+      picking
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
       <MapClickHandler onChange={onChange} />
       <MapCenterSync position={position} />
       {position && (
@@ -76,6 +72,6 @@ export function LocationPickerCanvas({ position, onChange }: LocationPickerCanva
           }}
         />
       )}
-    </MapContainer>
+    </BaseMap>
   );
 }

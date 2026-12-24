@@ -5,41 +5,76 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Primitives from shadcn use dark: classes. The app has a light theme only. */
+/* next-themes puts the class on <html>. */
 @custom-variant dark (&:is(.dark *));
 
 /*
  * The design language follows Cloudflare: neutral surfaces and controls from its dashboard library
  * (@cloudflare/kumo), grid lines from cloudflare.com, and green in place of its brand color.
  *
- * Surfaces: background (page and controls) > elevated (card headers) > muted (hover and selection).
+ * Surfaces: canvas (behind everything) < elevated (card headers) < background (content and controls).
+ * In the dark theme the order flips: a raised surface is lighter than what it sits on.
+ * Muted marks hover and selection. Glow is the citrus that lights the hero and the logo.
  * Lines: border (between flat surfaces), line (around raised surfaces), input (around fields).
  */
 :root {
+  --canvas: oklch(98.5% 0 0);
   --background: oklch(100% 0 0);
   --elevated: oklch(98% 0 0);
+  --popover: oklch(100% 0 0);
   --muted: oklch(96.5% 0 0);
   --foreground: oklch(20.5% 0 0);
   --muted-foreground: oklch(52% 0 0);
   --placeholder: oklch(60% 0 0);
-  --primary: #047857;
+  --primary: #008238;
   --primary-foreground: #ffffff;
-  --success: oklch(43.2% 0.095 166.913);
-  --success-muted: oklch(96.2% 0.043 156.7 / 0.7);
+  --success: oklch(43.5% 0.11 151);
+  --success-muted: oklch(95.5% 0.045 151 / 0.75);
   --warning: oklch(47% 0.12 57.5);
   --warning-muted: oklch(93.1% 0.107 94.6 / 0.3);
   --destructive: oklch(50.5% 0.213 27.518);
+  --destructive-fill: var(--destructive);
   --destructive-muted: oklch(93.6% 0.032 17.7 / 0.5);
+  --scrim: oklch(20.5% 0 0 / 0.2);
+  --map-filter: saturate(0.35) brightness(1.04);
   --border: oklch(93.5% 0 0);
   --line: oklch(14.5% 0 0 / 0.1);
   --input: oklch(14.5% 0 0 / 0.16);
-  --ring: #047857;
-  --glow: #d9f99d;
+  --ring: var(--primary);
+  --glow: #cbe04a;
+  --night: #0a0a0a;
   --radius: 0.5rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sidebar: 15rem;
+  --sidebar-rail: 3.25rem;
+  --site-header: 4rem;
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --cursor-interactive: pointer;
+}
+
+.dark {
+  --canvas: oklch(13.5% 0 0);
+  --background: oklch(17.5% 0 0);
+  --elevated: oklch(20.5% 0 0);
+  --popover: oklch(22.5% 0 0);
+  --muted: oklch(26.9% 0 0);
+  --foreground: oklch(96% 0 0);
+  --muted-foreground: oklch(70.8% 0 0);
+  --placeholder: oklch(58% 0 0);
+  --primary: oklch(54.5% 0.158 150);
+  --success: oklch(86% 0.13 151);
+  --success-muted: oklch(39% 0.095 151 / 0.4);
+  --warning: oklch(84% 0.13 78);
+  --warning-muted: oklch(38% 0.08 65 / 0.45);
+  --destructive: oklch(72% 0.17 22);
+  --destructive-fill: oklch(54% 0.21 27.5);
+  --destructive-muted: oklch(40% 0.14 27 / 0.35);
+  --scrim: oklch(0% 0 0 / 0.6);
+  --border: oklch(27% 0 0);
+  --line: oklch(100% 0 0 / 0.12);
+  --input: oklch(100% 0 0 / 0.18);
+  --map-filter: invert(1) hue-rotate(180deg) saturate(0.3) brightness(0.9) contrast(0.85);
 }
 
 /* The type scale of a dense product UI: 12, 13, 14 and 16px. Body text is text-base. */
@@ -52,9 +87,16 @@
   --text-base--line-height: 20px;
   --text-lg: 16px;
   --text-lg--line-height: 24px;
+  --text-display: 32px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-display-lg: 60px;
+  --text-display-lg--line-height: 1;
+  --text-display-lg--letter-spacing: -0.04em;
 }
 
 @theme inline {
+  --color-canvas: var(--canvas);
   --color-background: var(--background);
   --color-elevated: var(--elevated);
   --color-muted: var(--muted);
@@ -63,7 +105,7 @@
   --color-placeholder: var(--placeholder);
   --color-card: var(--background);
   --color-card-foreground: var(--foreground);
-  --color-popover: var(--background);
+  --color-popover: var(--popover);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -76,13 +118,16 @@
   --color-warning: var(--warning);
   --color-warning-muted: var(--warning-muted);
   --color-destructive: var(--destructive);
+  --color-scrim: var(--scrim);
   --color-destructive-muted: var(--destructive-muted);
   --color-border: var(--border);
   --color-line: var(--line);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-glow: var(--glow);
+  --color-night: var(--night);
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-host-grotesk), var(--font-sans);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
@@ -153,8 +198,60 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/*
+ * The admin sidebar never resizes. Collapsing it slides the content panel over its labels and
+ * leaves the icon rail showing; each link shrinks along with the panel's edge.
+ */
 @utility sidebar-width {
-  transition: width 200ms var(--ease-out);
+  width: var(--sidebar);
+}
+
+@utility beside-sidebar {
+  margin-left: var(--sidebar);
+  transition: margin-left 220ms var(--ease-out);
+
+  &[data-collapsed="true"] {
+    margin-left: var(--sidebar-rail);
+  }
+}
+
+@utility sidebar-link {
+  width: calc(var(--sidebar) - 1rem);
+  transition:
+    width 220ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+
+  &[data-collapsed="true"] {
+    width: calc(var(--sidebar-rail) - 1rem);
+  }
+}
+
+/* A menu presented as a sheet. ui-sdk positions and drags it, so this only sets the surface. */
+@utility menu-sheet {
+  --sheet-backdrop: var(--scrim);
+
+  width: 100%;
+  padding: 20px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px 16px 0 0;
+
+  &::before {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--foreground), transparent 85%);
+    content: "";
+    translate: -50% 0;
+  }
+}
+
+/* The catalog map fills the screen below the sticky site header. */
+@utility map-panel {
+  position: sticky;
+  top: var(--site-header);
+  height: calc(100dvh - var(--site-header));
 }
 
 /* The dotted margin outside the page rails. */
@@ -175,15 +272,84 @@
   background-size: 1px 32px;
 }
 
-/* The one saturated surface on a page: green, lit from below through a dot matrix. */
+/*
+ * The one saturated surface on a page: a sun rising behind a dot matrix. The dots are the glow
+ * color, so they brighten the field without fading the text on it.
+ */
 @utility bg-brand-glow {
   background-color: var(--primary);
   background-image:
-    radial-gradient(rgb(255 255 255 / 14%) 1px, transparent 1px),
-    radial-gradient(60% 70% at 50% 115%, var(--glow) 0%, transparent 100%);
+    radial-gradient(
+      circle at center,
+      color-mix(in oklch, var(--glow), transparent 55%) 0.7px,
+      transparent 1.1px
+    ),
+    radial-gradient(
+      ellipse 30% 36% at 50% 108%,
+      color-mix(in oklch, var(--glow), white 60%) 0%,
+      color-mix(in oklch, var(--glow), white 40%) 60%,
+      color-mix(in oklch, var(--glow), transparent 50%) 80%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 60% 85% at 50% 110%,
+      color-mix(in oklch, var(--glow), transparent 55%) 0%,
+      transparent 100%
+    );
   background-size:
-    6px 6px,
+    8px 5px,
+    auto,
     auto;
+  box-shadow: inset 0 0 32px color-mix(in oklch, var(--glow), transparent 75%);
+}
+
+/*
+ * The footer's ribbon and its reflection. Both use the same box, so they meet at the line between
+ * them. The ribbon runs off the right edge, so the box has to reach it at every width.
+ */
+@utility footer-art {
+  position: absolute;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: 18.5rem;
+  user-select: none;
+  pointer-events: none;
+
+  @variant sm {
+    right: 0;
+    left: auto;
+  }
+
+  @variant xl {
+    height: 28rem;
+  }
+}
+
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+/* Four corner brackets, drawn as two short strokes each. */
+@utility brackets {
+  --stroke: linear-gradient(var(--foreground), var(--foreground));
+
+  background-image:
+    var(--stroke), var(--stroke), var(--stroke), var(--stroke), var(--stroke), var(--stroke),
+    var(--stroke), var(--stroke);
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
+  background-repeat: no-repeat;
+  background-size:
+    10px 1px,
+    1px 10px;
 }
 
 /*
@@ -211,36 +377,84 @@
   );
 }
 
-/* Leaflet builds its own markup, so its parts are styled here. */
+/* Leaflet draws the tiles, markers and tooltips itself, so those are styled here. */
 .leaflet-container {
   z-index: 0;
+  background: var(--canvas);
   font-family: var(--font-sans);
 }
 
-.leaflet-container .leaflet-bar {
-  overflow: hidden;
+/*
+ * One pixel of overlap hides the seams browsers leave between scaled tiles. Leaflet blends tiles
+ * additively, which would draw that overlap as a bright line.
+ */
+.leaflet-container .leaflet-tile {
+  width: 257px !important;
+  height: 257px !important;
+  mix-blend-mode: normal !important;
+}
+
+.leaflet-container.map-picking {
+  cursor: crosshair;
+}
+
+/* Quiet tiles, so the markers are the only color on the map. */
+.leaflet-tile-pane {
+  filter: var(--map-filter);
+}
+
+.leaflet-container .leaflet-tooltip {
+  padding: 4px 8px;
   border: 0;
-  border-radius: var(--radius);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 1px 2px rgb(0 0 0 / 0.08);
+  border-radius: calc(var(--radius) * 0.75);
+  background: var(--foreground);
+  box-shadow: none;
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
 }
 
-.leaflet-container .leaflet-bar a {
-  border-color: var(--border);
-  color: var(--foreground);
+.leaflet-container .leaflet-tooltip::before {
+  display: none;
 }
 
+/*
+ * Leaflet positions a marker with transform, so the dot is a pseudo-element that can scale by
+ * itself. The marker around it is a larger, invisible touch target.
+ */
 .map-marker {
+  border-radius: 9999px;
+  outline: none;
+}
+
+.map-marker::after {
+  position: absolute;
+  inset: 4px;
   border: 3px solid var(--background);
   border-radius: 9999px;
   background: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 6px rgb(0 0 0 / 0.25);
+  content: "";
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+
+.map-marker:hover::after {
+  transform: scale(1.15);
+}
+
+.map-marker:focus-visible {
+  outline: 2px solid var(--ring);
 }
 
 .map-marker-active {
+  background: color-mix(in oklch, var(--foreground), transparent 85%);
+}
+
+.map-marker-active::after {
   background: var(--foreground);
-  box-shadow:
-    0 0 0 1px var(--foreground),
-    0 0 0 8px rgb(38 38 38 / 15%);
 }
