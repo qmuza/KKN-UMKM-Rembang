@@ -5,7 +5,6 @@ import { getAdminUmkm } from "@/features/umkm/queries";
 
 export const metadata: Metadata = {
   title: "Daftar UMKM",
-  robots: { index: false, follow: false },
 };
 
 export default async function AdminDashboardPage() {

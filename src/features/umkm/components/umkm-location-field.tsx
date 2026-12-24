@@ -10,39 +10,21 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Typography } from "@/components/ui/typography";
 import { LocationPicker } from "@/features/umkm/components/location-picker";
+import { parseCoordinates } from "@/features/umkm/lib/location";
 
 type UmkmLocationFieldProps = {
-  defaultLatitude: string;
-  defaultLongitude: string;
-  latitudeError?: string;
-  longitudeError?: string;
+  defaultValue: string;
+  error?: string;
+  loading: boolean;
 };
 
-function parseValidPosition(latText: string, lngText: string): [number, number] | null {
-  if (!latText.trim() || !lngText.trim()) return null;
-  const lat = Number(latText.replace(",", "."));
-  const lng = Number(lngText.replace(",", "."));
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  return [lat, lng];
-}
-
-export function UmkmLocationField({
-  defaultLatitude,
-  defaultLongitude,
-  latitudeError,
-  longitudeError,
-}: UmkmLocationFieldProps) {
-  const [latitude, setLatitude] = useState(defaultLatitude);
-  const [longitude, setLongitude] = useState(defaultLongitude);
+export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocationFieldProps) {
+  const [value, setValue] = useState(defaultValue);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
-  const position = parseValidPosition(latitude, longitude);
-
-  function handlePick(lat: number, lng: number) {
-    setLatitude(String(lat));
-    setLongitude(String(lng));
+  function handlePick(latitude: number, longitude: number) {
+    setValue(`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
     setGeoError(null);
   }
 
@@ -56,10 +38,7 @@ export function UmkmLocationField({
     setGeoError(null);
     navigator.geolocation.getCurrentPosition(
       (result) => {
-        handlePick(
-          Number(result.coords.latitude.toFixed(6)),
-          Number(result.coords.longitude.toFixed(6)),
-        );
+        handlePick(result.coords.latitude, result.coords.longitude);
         setLocating(false);
       },
       () => {
@@ -75,14 +54,13 @@ export function UmkmLocationField({
       <CardHeader>
         <CardTitle>Lokasi (opsional)</CardTitle>
         <div className="flex items-center gap-1">
-          {(latitude || longitude) && (
+          {value && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => {
-                setLatitude("");
-                setLongitude("");
+                setValue("");
                 setGeoError(null);
               }}
             >
@@ -105,7 +83,11 @@ export function UmkmLocationField({
         <div className="space-y-5">
           <div className="space-y-2">
             <div className="h-72 overflow-hidden rounded-lg border">
-              <LocationPicker position={position} onChange={handlePick} />
+              {loading ? (
+                <div className="h-full w-full bg-canvas bg-dots" />
+              ) : (
+                <LocationPicker position={parseCoordinates(value)} onChange={handlePick} />
+              )}
             </div>
             <Typography variant="caption">
               Klik peta untuk menandai lokasi. Titik dapat digeser.
@@ -114,39 +96,19 @@ export function UmkmLocationField({
 
           <FieldError>{geoError}</FieldError>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="latitude">Latitude</FieldLabel>
-              <Input
-                id="latitude"
-                name="latitude"
-                value={latitude}
-                onChange={(event) => setLatitude(event.target.value)}
-                aria-invalid={Boolean(latitudeError)}
-                type="number"
-                inputMode="decimal"
-                step="any"
-                placeholder="-6.740500"
-              />
-              <FieldError>{latitudeError}</FieldError>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="longitude">Longitude</FieldLabel>
-              <Input
-                id="longitude"
-                name="longitude"
-                value={longitude}
-                onChange={(event) => setLongitude(event.target.value)}
-                aria-invalid={Boolean(longitudeError)}
-                type="number"
-                inputMode="decimal"
-                step="any"
-                placeholder="111.414200"
-              />
-              <FieldError>{longitudeError}</FieldError>
-            </Field>
-          </div>
+          <Field>
+            <FieldLabel htmlFor="koordinat">Koordinat</FieldLabel>
+            <Input
+              id="koordinat"
+              name="koordinat"
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              aria-invalid={Boolean(error)}
+              autoComplete="off"
+              placeholder="-6.740500, 111.414200"
+            />
+            <FieldError>{error}</FieldError>
+          </Field>
         </div>
       </CardContent>
     </Card>

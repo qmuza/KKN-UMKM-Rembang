@@ -1,3 +1,4 @@
+import { matchesSearch } from "@/features/umkm/lib/search";
 import type { Umkm } from "@/features/umkm/types";
 
 export const ALL_CATEGORIES = "Semua";
@@ -10,13 +11,8 @@ export function listCategories(data: Umkm[]) {
 }
 
 export function filterCatalog(data: Umkm[], { query, category }: CatalogFilter) {
-  const keyword = query.trim().toLowerCase();
-
-  return data.filter((item) => {
-    if (category !== ALL_CATEGORIES && item.kategori !== category) return false;
-
-    return [item.nama, item.deskripsi, item.alamat, item.kategori].some((value) =>
-      value?.toLowerCase().includes(keyword),
-    );
-  });
+  return data.filter(
+    (item) =>
+      (category === ALL_CATEGORIES || item.kategori === category) && matchesSearch(item, query),
+  );
 }

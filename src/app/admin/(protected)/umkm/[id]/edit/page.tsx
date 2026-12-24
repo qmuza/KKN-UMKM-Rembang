@@ -7,7 +7,6 @@ import { getUmkmByID } from "@/features/umkm/queries";
 
 export const metadata: Metadata = {
   title: "Edit UMKM",
-  robots: { index: false, follow: false },
 };
 
 export default async function EditUmkmPage({ params }: { params: Promise<{ id: string }> }) {

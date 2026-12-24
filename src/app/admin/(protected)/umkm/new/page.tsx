@@ -5,7 +5,6 @@ import { UmkmForm } from "@/features/umkm/components/umkm-form";
 
 export const metadata: Metadata = {
   title: "Tambah UMKM",
-  robots: { index: false, follow: false },
 };
 
 export default function NewUmkmPage() {

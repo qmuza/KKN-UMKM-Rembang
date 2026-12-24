@@ -11,13 +11,12 @@ function form(fields: Record<string, string>) {
 }
 
 describe("parseUmkmForm", () => {
-  test("trims text, stores blanks as null and accepts comma decimals", () => {
+  test("trims text, stores blanks as null and splits the coordinates", () => {
     const { values } = parseUmkmForm(
       form({
         nama: "  Batik Ayu ",
         alamat: "  ",
-        latitude: "-6,7405",
-        longitude: "111.4142",
+        koordinat: "-6.7405, 111.4142",
         is_published: "on",
       }),
     );
@@ -41,11 +40,10 @@ describe("parseUmkmForm", () => {
   });
 
   test.each([
-    [{ latitude: "91", longitude: "0" }, "latitude"],
-    [{ latitude: "0", longitude: "-181" }, "longitude"],
-    [{ latitude: "abc", longitude: "0" }, "latitude"],
-    [{ latitude: "-6.74" }, "latitude"],
-    [{ longitude: "111.41" }, "latitude"],
+    [{ koordinat: "91, 0" }, "koordinat"],
+    [{ koordinat: "0, -181" }, "koordinat"],
+    [{ koordinat: "abc, 0" }, "koordinat"],
+    [{ koordinat: "-6.74" }, "koordinat"],
     [{ foto_path: "https://example.com/photo.jpg" }, "foto_path"],
     [{ foto_path: "../other/photo.jpg" }, "foto_path"],
   ])("rejects invalid field %j", (fields, field) => {

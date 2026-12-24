@@ -28,21 +28,29 @@ import { UmkmLocationField } from "@/features/umkm/components/umkm-location-fiel
 import { UmkmPhotoField } from "@/features/umkm/components/umkm-photo-field";
 import { suggestedCategories } from "@/features/umkm/lib/categories";
 import { parseUmkmForm, type UmkmFieldErrors } from "@/features/umkm/lib/form-data";
+import { getCoordinates } from "@/features/umkm/lib/location";
 import { useSaveUmkm } from "@/features/umkm/lib/use-save-umkm";
 import { useUmkmPhoto } from "@/features/umkm/lib/use-umkm-photo";
 import type { Umkm } from "@/features/umkm/types";
 
 type TextFieldName = "nama" | "kategori" | "deskripsi" | "alamat" | "kontak";
 
-function getFormDefaults(initial: Umkm | undefined) {
+type UmkmFormProps = {
+  /** Omit for a new record. */
+  initial?: Umkm;
+  /** Stands in for the edit form while the record loads. */
+  loading?: boolean;
+};
+
+function getFormDefaults({ initial, loading }: UmkmFormProps) {
   return {
-    latitude: String(initial?.latitude ?? ""),
-    longitude: String(initial?.longitude ?? ""),
+    koordinat: (initial && getCoordinates(initial)?.join(", ")) ?? "",
     isPublished: initial?.is_published ?? true,
+    submitLabel: initial || loading ? "Simpan perubahan" : "Tambah UMKM",
   };
 }
 
-export function UmkmForm({ initial }: { initial?: Umkm }) {
+export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
   const [fieldErrors, setFieldErrors] = useState<UmkmFieldErrors>({});
   const { save, saving, error } = useSaveUmkm(initial?.id);
   const photo = useUmkmPhoto(initial?.foto_path ?? null);
@@ -76,11 +84,15 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
   }
 
   const kategori = control("kategori");
-  const defaults = getFormDefaults(initial);
-  const submitLabel = initial ? "Simpan perubahan" : "Tambah UMKM";
+  const defaults = getFormDefaults({ initial, loading });
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form
+      onSubmit={handleSubmit}
+      inert={loading}
+      aria-busy={loading || undefined}
+      className="fields-loading space-y-6"
+    >
       <Card>
         <CardHeader>
           <CardTitle>Informasi usaha</CardTitle>
@@ -148,6 +160,7 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
 
             <Input type="hidden" name="foto_path" value={photo.path ?? ""} />
             <UmkmPhotoField
+              loading={loading}
               previewUrl={photo.previewUrl}
               file={photo.file}
               onChoose={photo.choose}
@@ -158,10 +171,9 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
       </Card>
 
       <UmkmLocationField
-        defaultLatitude={defaults.latitude}
-        defaultLongitude={defaults.longitude}
-        latitudeError={fieldErrors.latitude?.[0]}
-        longitudeError={fieldErrors.longitude?.[0]}
+        defaultValue={defaults.koordinat}
+        error={fieldErrors.koordinat?.[0]}
+        loading={loading}
       />
 
       <Card>
@@ -185,7 +197,7 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
           Batal
         </Button>
         <Button type="submit" loading={photo.uploading || saving}>
-          {submitLabel}
+          {defaults.submitLabel}
         </Button>
       </div>
     </form>

@@ -247,6 +247,20 @@
   }
 }
 
+/* While the form is busy, each field pulses where its value will appear. */
+@utility fields-loading {
+  &[aria-busy="true"] :is(input, textarea, [role="checkbox"]) {
+    border-color: transparent;
+    background: var(--muted);
+    color: transparent;
+    animation: var(--animate-pulse);
+
+    &::placeholder {
+      color: transparent;
+    }
+  }
+}
+
 /* The catalog map fills the screen below the sticky site header. */
 @utility map-panel {
   position: sticky;
