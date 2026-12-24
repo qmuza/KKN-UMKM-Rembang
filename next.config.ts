@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The default corner covers the sidebar toggle.
+  devIndicators: { position: "bottom-right" },
   reactCompiler: true,
   images: {
     remotePatterns: [

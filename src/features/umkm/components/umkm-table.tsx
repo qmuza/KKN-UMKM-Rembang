@@ -2,6 +2,7 @@
 
 import { Search01Icon, Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -37,18 +38,24 @@ const columns = columnHelper.columns([
     cell: ({ row }) => {
       const umkm = row.original;
       return (
-        <div>
-          <Typography variant="label" clamp="truncate" className="max-w-xs">
+        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-64 lg:w-xs">
+          <Link
+            href={`/admin/umkm/${umkm.id}/edit`}
+            className="block truncate font-medium underline-offset-4 hover:underline"
+          >
             {umkm.nama}
-          </Typography>
-          <Typography variant="muted" clamp="truncate" className="mt-0.5 max-w-xs">
-            {umkm.alamat || "Alamat belum diisi"}
-          </Typography>
+          </Link>
+          {umkm.alamat && (
+            <Typography variant="caption" clamp="truncate" className="mt-0.5">
+              {umkm.alamat}
+            </Typography>
+          )}
         </div>
       );
     },
   }),
   columnHelper.accessor("kategori", {
+    meta: { hideBelow: "md" },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Kategori" />,
     cell: ({ getValue }) => <span className="block max-w-40 truncate">{getValue()}</span>,
   }),
@@ -57,12 +64,15 @@ const columns = columnHelper.columns([
     cell: ({ getValue }) => {
       const published = getValue();
       return (
-        <Badge variant={published ? "success" : "warning"}>{published ? "Tayang" : "Draft"}</Badge>
+        <Badge variant={published ? "success" : "secondary"}>
+          {published ? "Tayang" : "Draft"}
+        </Badge>
       );
     },
   }),
   columnHelper.accessor((row) => getMissingFields(row).length, {
     id: "kelengkapan",
+    meta: { hideBelow: "lg" },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Kelengkapan" />,
     cell: ({ row }) => {
       const missing = getMissingFields(row.original);
@@ -76,6 +86,7 @@ const columns = columnHelper.columns([
     },
   }),
   columnHelper.accessor("updated_at", {
+    meta: { hideBelow: "md" },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Diperbarui" />,
     cell: ({ getValue }) => (
       <span className="text-muted-foreground tabular-nums">

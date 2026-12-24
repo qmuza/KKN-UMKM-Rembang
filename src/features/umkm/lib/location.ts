@@ -9,10 +9,6 @@ export function getCoordinates({
   return latitude === null || longitude === null ? null : [latitude, longitude];
 }
 
-export function formatCoordinates(coordinates: Coordinates) {
-  return coordinates.map((value) => value.toFixed(6)).join(", ");
-}
-
 export function directionsLink([latitude, longitude]: Coordinates) {
   return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
 }

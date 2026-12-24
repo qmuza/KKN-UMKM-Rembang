@@ -1,7 +1,6 @@
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, MapsIcon, WhatsappIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
@@ -25,12 +24,11 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
           <UmkmPhoto umkm={umkm} sizes="64px" />
         </div>
         <div className="min-w-0 flex-1">
-          <Badge variant="outline">{umkm.kategori}</Badge>
-          <Typography variant="h3" clamp="truncate" className="mt-1">
+          <Typography variant="h3" clamp={2}>
             {umkm.nama}
           </Typography>
-          <Typography variant="muted" clamp="truncate">
-            {umkm.alamat || "Alamat belum diisi"}
+          <Typography variant="caption" clamp={2} className="mt-0.5">
+            {[umkm.kategori, umkm.alamat].filter(Boolean).join(" · ")}
           </Typography>
         </div>
         <Button variant="ghost" size="icon-sm" aria-label="Tutup detail" onClick={onClose}>
@@ -38,35 +36,37 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
         </Button>
       </div>
 
-      <Typography variant="muted" clamp={3} className="mt-4">
-        {umkm.deskripsi || "Belum ada deskripsi usaha."}
-      </Typography>
+      {umkm.deskripsi && (
+        <Typography variant="body" className="mt-4 break-words">
+          {umkm.deskripsi}
+        </Typography>
+      )}
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        {contactHref ? (
-          <Button render={<a href={contactHref} target="_blank" rel="noopener noreferrer" />}>
-            Hubungi via WhatsApp
-          </Button>
-        ) : (
-          <Button disabled variant="secondary">
-            Kontak belum tersedia
-          </Button>
-        )}
-        {coordinates ? (
-          <Button
-            variant="outline"
-            render={
-              <a href={directionsLink(coordinates)} target="_blank" rel="noopener noreferrer" />
-            }
-          >
-            Buka Google Maps
-          </Button>
-        ) : (
-          <Button disabled variant="secondary">
-            Koordinat belum diisi
-          </Button>
-        )}
-      </div>
+      {(contactHref || coordinates) && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {contactHref && (
+            <Button
+              className="flex-1"
+              icon={<HugeiconsIcon icon={WhatsappIcon} aria-hidden="true" strokeWidth={1.75} />}
+              render={<a href={contactHref} target="_blank" rel="noopener noreferrer" />}
+            >
+              Hubungi
+            </Button>
+          )}
+          {coordinates && (
+            <Button
+              variant="outline"
+              className="flex-1"
+              icon={<HugeiconsIcon icon={MapsIcon} aria-hidden="true" strokeWidth={1.75} />}
+              render={
+                <a href={directionsLink(coordinates)} target="_blank" rel="noopener noreferrer" />
+              }
+            >
+              Petunjuk arah
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

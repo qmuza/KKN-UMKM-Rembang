@@ -1,9 +1,6 @@
-import { Location01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { cn } from "cn";
 
-import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
 import type { Umkm } from "@/features/umkm/types";
@@ -18,17 +15,14 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
   return (
     <article
       className={cn(
-        "relative min-w-0 p-4 transition-colors duration-150 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-focus-visible:ring-inset sm:p-6",
-        isActive ? "bg-accent" : "hover:bg-muted",
+        "relative min-w-0 p-4 transition-colors duration-150 has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset",
+        isActive ? "bg-muted" : "hover:bg-elevated",
       )}
     >
-      <div className="relative aspect-4/3 overflow-hidden rounded-lg border">
+      <div className="relative aspect-3/2 overflow-hidden rounded-lg border">
         <UmkmPhoto umkm={umkm} sizes="(max-width: 640px) 100vw, 360px" />
       </div>
-      <Badge variant="outline" className="mt-4 max-w-full">
-        <span className="truncate">{umkm.kategori}</span>
-      </Badge>
-      <Typography variant="h3" clamp={1} className="mt-2">
+      <Typography variant="h3" clamp={1} className="mt-3">
         <ButtonPrimitive
           aria-pressed={isActive}
           onClick={() => onSelect(umkm.id)}
@@ -37,20 +31,14 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
           {umkm.nama}
         </ButtonPrimitive>
       </Typography>
-      <Typography variant="muted" clamp={2} className="mt-1 min-h-10">
-        {umkm.deskripsi || "Belum ada deskripsi usaha."}
+      <Typography variant="caption" clamp="truncate" className="mt-0.5">
+        {[umkm.kategori, umkm.alamat].filter(Boolean).join(" · ")}
       </Typography>
-      <div className="mt-3 flex items-center gap-1.5 text-muted-foreground">
-        <HugeiconsIcon
-          icon={Location01Icon}
-          aria-hidden="true"
-          className="size-4 shrink-0"
-          strokeWidth={1.5}
-        />
-        <Typography variant="muted" clamp={1}>
-          {umkm.alamat || "Alamat belum diisi"}
+      {umkm.deskripsi && (
+        <Typography variant="body" clamp={2} className="mt-2">
+          {umkm.deskripsi}
         </Typography>
-      </div>
+      )}
     </article>
   );
 }

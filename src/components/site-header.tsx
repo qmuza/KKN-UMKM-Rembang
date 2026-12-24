@@ -11,7 +11,7 @@ const sections = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background/90 safe-top backdrop-blur">
+    <header className="sticky top-0 z-40 bg-background safe-top">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-8">
         <Link href="/">
           <Brand name={siteConfig.headerBrand} />

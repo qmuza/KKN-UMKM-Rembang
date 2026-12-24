@@ -4,7 +4,7 @@ import { AdminDashboard } from "@/features/umkm/components/admin-dashboard";
 import { getAdminUmkm } from "@/features/umkm/queries";
 
 export const metadata: Metadata = {
-  title: "Dashboard Admin",
+  title: "Daftar UMKM",
   robots: { index: false, follow: false },
 };
 

@@ -79,8 +79,7 @@ export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
               ref={fileInputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
-              className="sr-only"
-              aria-label="Pilih file foto produk"
+              className="hidden"
               onChange={handleFileChange}
             />
             <Button
@@ -88,7 +87,7 @@ export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
               variant="outline"
               size="sm"
               loading={uploading}
-              icon={<HugeiconsIcon icon={ImageUploadIcon} aria-hidden="true" strokeWidth={2} />}
+              icon={<HugeiconsIcon icon={ImageUploadIcon} aria-hidden="true" strokeWidth={1.75} />}
               onClick={() => fileInputRef.current?.click()}
             >
               {url ? "Ganti foto" : "Unggah foto"}
@@ -98,7 +97,7 @@ export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
                 type="button"
                 variant="ghost"
                 size="sm"
-                icon={<HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={2} />}
+                icon={<HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={1.75} />}
                 onClick={() => {
                   setUrl("");
                   setUploadError(null);
@@ -119,9 +118,9 @@ export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
               setUploadError(null);
             }}
             aria-invalid={Boolean(displayError)}
-            placeholder="Atau tempel URL foto Supabase / Unsplash"
+            placeholder="Atau tempel tautan foto"
           />
-          <FieldDescription>Format JPG, PNG, WebP, atau AVIF maksimal 5 MB.</FieldDescription>
+          <FieldDescription>JPG, PNG, WebP, atau AVIF, maksimal 5 MB.</FieldDescription>
           <FieldError>{displayError}</FieldError>
         </div>
       </div>

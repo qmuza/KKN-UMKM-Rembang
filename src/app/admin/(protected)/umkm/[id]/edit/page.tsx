@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Typography } from "@/components/ui/typography";
+import { PageHeader } from "@/components/page-header";
 import { UmkmForm } from "@/features/umkm/components/umkm-form";
 import { getUmkmById } from "@/features/umkm/queries";
 
@@ -17,8 +17,8 @@ export default async function EditUmkmPage({ params }: { params: Promise<{ id: s
   if (!umkm) notFound();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <Typography variant="h1">Edit {umkm.nama}</Typography>
+    <div className="max-w-3xl space-y-6">
+      <PageHeader title={umkm.nama} parent={{ href: "/admin", label: "Daftar UMKM" }} />
       <UmkmForm initial={umkm} />
     </div>
   );

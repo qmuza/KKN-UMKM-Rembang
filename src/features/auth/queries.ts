@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { isAdminCheckSkipped } from "@/config/dev";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSessionClient } from "@/lib/supabase/server";
 
@@ -24,6 +25,8 @@ export async function getAdminProfile() {
 }
 
 export const requireAdmin = cache(async () => {
+  if (isAdminCheckSkipped()) return { full_name: null, role: "admin" };
+
   const profile = await getAdminProfile();
   if (!profile) redirect("/admin/login");
 

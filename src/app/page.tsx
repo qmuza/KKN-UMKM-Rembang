@@ -17,7 +17,7 @@ export default async function Home() {
       <SiteHeader />
       <main className="flex-1">
         <HeroSection />
-        <PageSection id="katalog" title="Jelajahi usaha lokal desa">
+        <PageSection id="katalog">
           <CatalogNotice status={status} />
           <CatalogExplorer data={data} />
         </PageSection>

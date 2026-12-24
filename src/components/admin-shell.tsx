@@ -23,7 +23,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { Typography } from "@/components/ui/typography";
 
 type AdminShellProps = {
   brandName: string;
@@ -31,7 +30,7 @@ type AdminShellProps = {
   children: React.ReactNode;
 };
 
-const navItems = [{ href: "/admin", label: "Daftar UMKM", icon: Store01Icon, exact: true }];
+const navItems = [{ href: "/admin", label: "Daftar UMKM", icon: Store01Icon }];
 
 function SidebarNav({
   pathname,
@@ -43,9 +42,9 @@ function SidebarNav({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label="Menu admin" className="flex flex-1 flex-col gap-1 p-2.5">
-      {navItems.map(({ href, label, icon, exact }) => {
-        const active = exact ? pathname === href : pathname.startsWith(href);
+    <nav aria-label="Menu admin" className="flex flex-1 flex-col gap-px p-2">
+      {navItems.map(({ href, label, icon }) => {
+        const active = pathname.startsWith(href);
         return (
           <Link
             key={href}
@@ -55,18 +54,16 @@ function SidebarNav({
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
             className={cn(
-              "flex h-9 items-center rounded-lg text-sm font-medium transition-colors duration-150",
-              collapsed ? "justify-center px-0" : "gap-2.5 px-2.5",
-              active
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+              "flex h-8.5 items-center rounded-lg font-medium transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-ring",
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3",
+              active ? "bg-muted" : "hover:bg-muted",
             )}
           >
             <HugeiconsIcon
               icon={icon}
               aria-hidden="true"
               className="size-4 shrink-0"
-              strokeWidth={1.85}
+              strokeWidth={1.75}
             />
             {!collapsed && <span className="truncate">{label}</span>}
           </Link>
@@ -74,12 +71,6 @@ function SidebarNav({
       })}
     </nav>
   );
-}
-
-function pageTitle(pathname: string) {
-  if (pathname.endsWith("/new")) return "Tambah UMKM";
-  if (pathname.endsWith("/edit")) return "Edit UMKM";
-  return "Daftar UMKM";
 }
 
 export function AdminShell({ brandName, signOutAction, children }: AdminShellProps) {
@@ -115,12 +106,12 @@ export function AdminShell({ brandName, signOutAction, children }: AdminShellPro
         >
           <Link href="/admin" className="min-w-0" aria-label={brandName}>
             {collapsed ? (
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
                 <HugeiconsIcon
                   icon={Store01Icon}
                   aria-hidden="true"
                   className="size-4"
-                  strokeWidth={2}
+                  strokeWidth={1.75}
                 />
               </span>
             ) : (
@@ -145,13 +136,13 @@ export function AdminShell({ brandName, signOutAction, children }: AdminShellPro
             aria-expanded={!collapsed}
             onClick={() => setCollapsed((prev) => !prev)}
           >
-            <HugeiconsIcon icon={SidebarLeftIcon} aria-hidden="true" strokeWidth={1.85} />
+            <HugeiconsIcon icon={SidebarLeftIcon} aria-hidden="true" strokeWidth={1.75} />
           </Button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 safe-top backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-4 border-b bg-background px-4 safe-top sm:px-6">
           <div className="flex min-w-0 items-center gap-2 lg:hidden">
             <Button
               type="button"
@@ -160,32 +151,30 @@ export function AdminShell({ brandName, signOutAction, children }: AdminShellPro
               aria-label="Buka menu"
               onClick={() => setMobileOpen(true)}
             >
-              <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" strokeWidth={2} />
+              <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" strokeWidth={1.75} />
             </Button>
             <Link href="/admin" className="min-w-0">
               <Brand name={brandName} />
             </Link>
           </div>
 
-          <Typography variant="label" as="h1" className="hidden lg:block">
-            {pageTitle(pathname)}
-          </Typography>
-
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <Button
               size="sm"
               variant="ghost"
-              icon={<HugeiconsIcon icon={ArrowUpRight01Icon} aria-hidden="true" strokeWidth={2} />}
+              icon={
+                <HugeiconsIcon icon={ArrowUpRight01Icon} aria-hidden="true" strokeWidth={1.75} />
+              }
               iconPosition="end"
               render={<Link href="/" />}
             >
-              Lihat situs
+              <span className="max-sm:sr-only">Lihat situs</span>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={<Button variant="ghost" size="icon-sm" aria-label="Menu akun" />}
               >
-                <HugeiconsIcon icon={UserIcon} aria-hidden="true" strokeWidth={1.85} />
+                <HugeiconsIcon icon={UserIcon} aria-hidden="true" strokeWidth={1.75} />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
@@ -193,7 +182,7 @@ export function AdminShell({ brandName, signOutAction, children }: AdminShellPro
                   disabled={signingOut}
                   onClick={() => startSignOut(() => signOutAction())}
                 >
-                  <HugeiconsIcon icon={Logout01Icon} aria-hidden="true" strokeWidth={2} />
+                  <HugeiconsIcon icon={Logout01Icon} aria-hidden="true" strokeWidth={1.75} />
                   <span>Keluar</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -201,22 +190,26 @@ export function AdminShell({ brandName, signOutAction, children }: AdminShellPro
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          {children}
+        </main>
       </div>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" showCloseButton={false}>
           <SheetTitle className="sr-only">Menu admin</SheetTitle>
-          <div className="flex h-14 items-center border-b px-4">
-            <Link href="/admin" className="min-w-0" onClick={() => setMobileOpen(false)}>
-              <Brand name={brandName} />
-            </Link>
+          <div className="flex flex-1 flex-col">
+            <div className="flex h-14 items-center border-b px-4">
+              <Link href="/admin" className="min-w-0" onClick={() => setMobileOpen(false)}>
+                <Brand name={brandName} />
+              </Link>
+            </div>
+            <SidebarNav
+              pathname={pathname}
+              collapsed={false}
+              onNavigate={() => setMobileOpen(false)}
+            />
           </div>
-          <SidebarNav
-            pathname={pathname}
-            collapsed={false}
-            onNavigate={() => setMobileOpen(false)}
-          />
         </SheetContent>
       </Sheet>
     </div>

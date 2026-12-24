@@ -4,8 +4,8 @@ import { Search01Icon, Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 
+import { FilterMenu } from "@/components/filter-menu";
 import { GridFrame } from "@/components/grid-frame";
-import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -81,71 +81,62 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
 
   return (
     <>
-      <GridFrame className="lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
-          <div className="flex flex-col gap-3 border-b p-4 sm:p-6">
-            <div className="flex items-center gap-4">
+      <div className="sm:px-8">
+        <GridFrame className="lg:grid-cols-5">
+          <div className="min-w-0 lg:col-span-3">
+            <div className="border-b p-4">
               <SearchInput
                 label="Cari UMKM"
                 value={query}
                 onValueChange={handleSearch}
-                placeholder="Cari usaha, produk, atau dusun..."
+                placeholder="Cari usaha, produk, atau dusun"
                 shortcut
+                endAddon={
+                  <FilterMenu
+                    label="Filter kategori"
+                    value={category}
+                    options={listCategories(data).map((item) => ({ value: item, label: item }))}
+                    onValueChange={handleCategory}
+                  />
+                }
               />
-              {(query.trim() || category !== ALL_CATEGORIES) && (
-                <Typography variant="muted" tabular className="shrink-0" aria-live="polite">
-                  {filtered.length} hasil
-                </Typography>
-              )}
+              <output className="sr-only">{filtered.length} usaha ditemukan</output>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {listCategories(data).map((item) => (
-                <Button
-                  key={item}
-                  size="sm"
-                  variant={category === item ? "default" : "outline"}
-                  aria-pressed={category === item}
-                  onClick={() => handleCategory(item)}
-                >
-                  {item}
-                </Button>
-              ))}
-            </div>
+
+            {filtered.length === 0 ? (
+              <EmptyCatalog hasData={data.length > 0} />
+            ) : (
+              <div className="grid divide-y sm:grid-cols-2 sm:odd:*:border-r">
+                {filtered.map((item) => (
+                  <UmkmCard
+                    key={item.id}
+                    umkm={item}
+                    isActive={item.id === selectedId}
+                    onSelect={handleSelect}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
-          {filtered.length === 0 ? (
-            <EmptyCatalog hasData={data.length > 0} />
-          ) : (
-            <div className="grid divide-y sm:grid-cols-2 sm:odd:*:border-r">
-              {filtered.map((item) => (
-                <UmkmCard
-                  key={item.id}
-                  umkm={item}
-                  isActive={item.id === selectedId}
-                  onSelect={handleSelect}
-                />
-              ))}
+          <aside className="lg:col-span-2">
+            <div className="lg:sticky lg:top-16">
+              <div className="h-96 border-b lg:h-128">
+                <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
+              </div>
+              <div className="p-4">
+                {selected ? (
+                  <UmkmDetail umkm={selected} onClose={handleClose} />
+                ) : (
+                  <Typography variant="muted" align="center" className="my-6">
+                    Pilih usaha untuk melihat kontak dan lokasinya.
+                  </Typography>
+                )}
+              </div>
             </div>
-          )}
-        </div>
-
-        <aside className="lg:col-span-2">
-          <div className="lg:sticky lg:top-16">
-            <div className="h-96 border-b lg:h-128">
-              <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
-            </div>
-            <div className="p-4 sm:p-6">
-              {selected ? (
-                <UmkmDetail umkm={selected} onClose={handleClose} />
-              ) : (
-                <Typography variant="muted" align="center" className="my-4">
-                  Pilih usaha dari katalog atau peta untuk melihat detail.
-                </Typography>
-              )}
-            </div>
-          </div>
-        </aside>
-      </GridFrame>
+          </aside>
+        </GridFrame>
+      </div>
 
       <Sheet
         open={Boolean(selected && sheetOpen)}
@@ -157,7 +148,7 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
         <SheetContent side="bottom" showCloseButton={false}>
           <SheetTitle className="sr-only">{selected?.nama ?? "Detail UMKM"}</SheetTitle>
           {selected && (
-            <div className="p-4 sm:p-6">
+            <div className="p-4">
               <UmkmDetail umkm={selected} onClose={handleClose} />
             </div>
           )}

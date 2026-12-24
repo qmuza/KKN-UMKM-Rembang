@@ -1,16 +1,15 @@
 "use client";
 
-import { Delete02Icon, Gps01Icon } from "@hugeicons/core-free-icons";
+import { Gps01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Typography } from "@/components/ui/typography";
 import { LocationPicker } from "@/features/umkm/components/location-picker";
-import { formatCoordinates } from "@/features/umkm/lib/location";
 
 type UmkmLocationFieldProps = {
   defaultLatitude: string;
@@ -74,55 +73,48 @@ export function UmkmLocationField({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Lokasi usaha (opsional)</CardTitle>
-        <CardDescription>
-          Klik peta untuk menandai titik lokasi, geser pin, atau isi koordinat secara manual.
-        </CardDescription>
+        <CardTitle>Lokasi (opsional)</CardTitle>
+        <div className="flex items-center gap-1">
+          {(latitude || longitude) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setLatitude("");
+                setLongitude("");
+                setGeoError(null);
+              }}
+            >
+              Hapus titik
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={locating}
+            icon={<HugeiconsIcon icon={Gps01Icon} aria-hidden="true" strokeWidth={1.75} />}
+            onClick={handleUseMyLocation}
+          >
+            Lokasi saya
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
-          <div className="h-72 overflow-hidden rounded-lg border">
-            <LocationPicker position={position} onChange={handlePick} />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                loading={locating}
-                icon={<HugeiconsIcon icon={Gps01Icon} aria-hidden="true" strokeWidth={2} />}
-                onClick={handleUseMyLocation}
-              >
-                Gunakan lokasi saya
-              </Button>
-              {(latitude || longitude) && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  icon={<HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={2} />}
-                  onClick={() => {
-                    setLatitude("");
-                    setLongitude("");
-                    setGeoError(null);
-                  }}
-                >
-                  Hapus titik
-                </Button>
-              )}
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <div className="h-72 overflow-hidden rounded-lg border">
+              <LocationPicker position={position} onChange={handlePick} />
             </div>
-            {position && (
-              <Typography variant="mono" tabular>
-                {formatCoordinates(position)}
-              </Typography>
-            )}
+            <Typography variant="caption">
+              Klik peta untuk menandai lokasi. Titik dapat digeser.
+            </Typography>
           </div>
 
           <FieldError>{geoError}</FieldError>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="latitude">Latitude</FieldLabel>
               <Input

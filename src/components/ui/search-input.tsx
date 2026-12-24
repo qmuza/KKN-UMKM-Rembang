@@ -15,7 +15,6 @@ type SearchInputProps = {
   placeholder: string;
   label: string;
   shortcut?: boolean;
-  shape?: "rounded" | "pill";
   endAddon?: React.ReactNode;
   className?: string;
 };
@@ -32,7 +31,6 @@ export function SearchInput({
   placeholder,
   label,
   shortcut = false,
-  shape = "rounded",
   endAddon,
   className,
 }: SearchInputProps) {
@@ -56,8 +54,7 @@ export function SearchInput({
     <div
       data-slot="search-input"
       className={cn(
-        "group/search relative flex h-10 w-full items-center border border-input bg-background transition-[background-color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20",
-        shape === "pill" ? "rounded-full bg-secondary/70 focus-within:bg-background" : "rounded-lg",
+        "flex h-9 w-full items-center rounded-lg border border-input bg-background transition-colors duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring",
         className,
       )}
     >
@@ -65,8 +62,8 @@ export function SearchInput({
         <HugeiconsIcon
           icon={Search01Icon}
           aria-hidden="true"
-          strokeWidth={2}
-          className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-focus-within/search:text-primary"
+          strokeWidth={1.75}
+          className="size-4 shrink-0 text-muted-foreground"
         />
         <InputPrimitive
           ref={inputRef}
@@ -76,13 +73,14 @@ export function SearchInput({
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           placeholder={placeholder}
-          className="h-full w-full min-w-0 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground md:text-sm [&::-webkit-search-cancel-button]:hidden"
+          className="h-full w-full min-w-0 bg-transparent px-2 text-lg outline-none placeholder:text-placeholder md:text-base [&::-webkit-search-cancel-button]:hidden"
         />
         {value ? (
           <Button
             type="button"
             variant="ghost"
-            size="icon-xs"
+            size="icon-sm"
+            className="-mr-2"
             aria-label="Hapus pencarian"
             onClick={() => {
               onValueChange("");
@@ -95,7 +93,7 @@ export function SearchInput({
           shortcut && (
             <kbd
               aria-hidden="true"
-              className="hidden h-5 min-w-5 shrink-0 items-center justify-center rounded border bg-secondary px-1.5 font-mono text-xs text-muted-foreground sm:inline-flex"
+              className="hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-sm bg-muted px-1 text-xs text-muted-foreground sm:inline-flex"
             >
               /
             </kbd>
@@ -116,7 +114,7 @@ export function SearchInputAddonButton({
   return (
     <ButtonPrimitive
       className={cn(
-        "inline-flex h-full shrink-0 items-center gap-1.5 rounded-r-lg px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors duration-150 outline-none select-none hover:bg-secondary focus-visible:bg-secondary [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+        "inline-flex h-full shrink-0 items-center gap-1.5 rounded-r-lg px-3 text-base whitespace-nowrap text-foreground transition-colors duration-150 outline-none select-none hover:bg-muted focus-visible:bg-muted aria-expanded:bg-muted [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         className,
       )}
       {...props}

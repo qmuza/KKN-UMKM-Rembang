@@ -5,17 +5,16 @@ import * as React from "react";
 const typographyVariants = cva("", {
   variants: {
     variant: {
-      display: "text-4xl font-medium tracking-tight text-balance sm:text-6xl",
-      h1: "text-3xl font-medium tracking-tight text-balance",
-      h2: "text-3xl font-medium tracking-tight text-balance sm:text-5xl",
-      h3: "text-lg font-medium tracking-tight",
-      h4: "text-base font-medium tracking-tight",
+      display: "text-3xl font-semibold tracking-tight text-balance sm:text-5xl",
+      h1: "text-2xl font-semibold tracking-tight text-balance",
+      h2: "text-2xl font-semibold tracking-tight text-balance",
+      h3: "text-lg font-semibold",
+      h4: "text-base font-semibold",
       lead: "text-lg text-pretty text-muted-foreground",
-      body: "text-sm leading-relaxed",
-      label: "text-sm font-medium",
-      muted: "text-sm text-muted-foreground",
-      mono: "font-mono text-xs text-muted-foreground",
-      stat: "text-4xl font-medium tracking-tight tabular-nums",
+      body: "text-base text-pretty",
+      label: "text-base font-medium",
+      muted: "text-base text-muted-foreground",
+      caption: "text-sm text-muted-foreground",
     },
     align: {
       left: "text-left",
@@ -50,8 +49,7 @@ const defaultElement: Record<TypographyVariant, TypographyElement> = {
   body: "p",
   label: "p",
   muted: "p",
-  mono: "span",
-  stat: "p",
+  caption: "p",
 };
 
 type TypographyProps = React.HTMLAttributes<HTMLElement> &
