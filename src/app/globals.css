@@ -8,26 +8,31 @@
 /* Primitives from shadcn use dark: classes. The app has a light theme only. */
 @custom-variant dark (&:is(.dark *));
 
-/* The design language follows cloudflare.com, with green in place of its orange. */
+/*
+ * The design language follows Cloudflare: neutral surfaces and controls from its dashboard library
+ * (@cloudflare/kumo), grid lines from cloudflare.com, and green in place of its brand color.
+ *
+ * Surfaces: background (page and controls) > elevated (card headers) > muted (hover and selection).
+ * Lines: border (between flat surfaces), line (around raised surfaces), input (around fields).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #262626;
-  --card: #ffffff;
-  --card-foreground: #262626;
-  --popover: #ffffff;
-  --popover-foreground: #262626;
+  --background: oklch(100% 0 0);
+  --elevated: oklch(98% 0 0);
+  --muted: oklch(96.5% 0 0);
+  --foreground: oklch(20.5% 0 0);
+  --muted-foreground: oklch(52% 0 0);
+  --placeholder: oklch(60% 0 0);
   --primary: #047857;
   --primary-foreground: #ffffff;
-  --secondary: #f9f7f6;
-  --secondary-foreground: #262626;
-  --muted: #f9f7f6;
-  --muted-foreground: #6b6b6b;
-  --accent: #ecf7f2;
-  --accent-foreground: #065f46;
-  --destructive: #c42b1c;
-  --warning: #8f4a00;
-  --border: #ebe9e8;
-  --input: #cfccca;
+  --success: oklch(43.2% 0.095 166.913);
+  --success-muted: oklch(96.2% 0.043 156.7 / 0.7);
+  --warning: oklch(47% 0.12 57.5);
+  --warning-muted: oklch(93.1% 0.107 94.6 / 0.3);
+  --destructive: oklch(50.5% 0.213 27.518);
+  --destructive-muted: oklch(93.6% 0.032 17.7 / 0.5);
+  --border: oklch(93.5% 0 0);
+  --line: oklch(14.5% 0 0 / 0.1);
+  --input: oklch(14.5% 0 0 / 0.16);
   --ring: #047857;
   --glow: #d9f99d;
   --radius: 0.5rem;
@@ -37,28 +42,46 @@
   --cursor-interactive: pointer;
 }
 
+/* The type scale of a dense product UI: 12, 13, 14 and 16px. Body text is text-base. */
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+}
+
 @theme inline {
   --color-background: var(--background);
+  --color-elevated: var(--elevated);
+  --color-muted: var(--muted);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-card: var(--background);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
   --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
   --color-border: var(--border);
+  --color-line: var(--line);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-dm-mono), monospace;
   --font-heading: var(--font-sans);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -80,13 +103,7 @@
   }
 
   body {
-    @apply bg-background font-sans text-foreground;
-  }
-
-  h1,
-  h2,
-  h3 {
-    @apply font-medium tracking-tight;
+    @apply bg-background font-sans text-base text-foreground;
   }
 
   button,
@@ -169,46 +186,49 @@
     auto;
 }
 
-/* Subtle top-lit embossed surface for primary and outline pill buttons. */
-@utility btn-primary-surface {
-  border-color: var(--accent-foreground);
-  background-color: var(--primary);
-  background-image: linear-gradient(to bottom, #059669 0%, var(--primary) 100%);
+/*
+ * The embossed surface of a high-emphasis button: lit from the top, with a bright inner edge and a
+ * dark outer ring. Set --emphasis to the button's color. The recipe is Cloudflare's.
+ */
+@utility btn-emphasis {
+  background-color: var(--emphasis);
+  background-image: linear-gradient(
+    to bottom,
+    oklch(from var(--emphasis) calc(l + 0.07) calc(c + 0.015) h),
+    var(--emphasis)
+  );
   box-shadow:
-    0 1px 2px rgb(6 95 70 / 0.2),
-    inset 0 1px 0 rgb(255 255 255 / 0.22);
+    inset 0 1px 0 oklch(from var(--emphasis) calc(l + 0.18) c h),
+    0 0 0 1px color-mix(in oklch, var(--emphasis), black 10%),
+    0 1px 2px rgb(0 0 0 / 0.08);
 }
 
-@utility btn-primary-surface-hover {
-  background-image: linear-gradient(to bottom, var(--primary) 0%, var(--accent-foreground) 100%);
-  box-shadow:
-    0 2px 4px rgb(6 95 70 / 0.24),
-    inset 0 1px 0 rgb(255 255 255 / 0.26);
-}
-
-@utility btn-primary-surface-active {
-  background-image: linear-gradient(to bottom, var(--accent-foreground) 0%, var(--primary) 100%);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
-}
-
-@utility btn-outline-surface {
-  border-color: var(--input);
-  background-color: var(--background);
-  background-image: linear-gradient(to bottom, var(--background) 0%, var(--secondary) 100%);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.04),
-    inset 0 1px 0 rgb(255 255 255 / 0.9);
-}
-
-@utility btn-outline-surface-hover {
-  background-image: linear-gradient(to bottom, var(--secondary) 0%, var(--border) 100%);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+@utility btn-emphasis-hover {
+  background-image: linear-gradient(
+    to bottom,
+    oklch(from var(--emphasis) calc(l + 0.03) c h),
+    color-mix(in oklch, var(--emphasis), black 8%)
+  );
 }
 
 /* Leaflet builds its own markup, so its parts are styled here. */
 .leaflet-container {
   z-index: 0;
   font-family: var(--font-sans);
+}
+
+.leaflet-container .leaflet-bar {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.leaflet-container .leaflet-bar a {
+  border-color: var(--border);
+  color: var(--foreground);
 }
 
 .map-marker {

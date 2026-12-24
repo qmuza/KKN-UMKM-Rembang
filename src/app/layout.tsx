@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import { siteConfig } from "@/config/site";
 import "@/app/globals.css";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const mono = DM_Mono({ subsets: ["latin"], weight: "400", variable: "--font-dm-mono" });
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +25,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${sans.variable} ${mono.variable} h-full scroll-smooth`}>
+    <html
+      data-scroll-behavior="smooth"
+      lang="id"
+      className={`${sans.variable} h-full scroll-smooth`}
+    >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

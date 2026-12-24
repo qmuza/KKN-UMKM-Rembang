@@ -22,7 +22,7 @@ export function SiteFooter() {
           </Typography>
         </div>
 
-        <div className="flex flex-col gap-2 text-sm sm:items-end">
+        <div className="flex flex-col gap-2 sm:items-end">
           {links.map(({ href, label }) => (
             <Link key={href} href={href} className="transition-colors hover:text-primary">
               {label}

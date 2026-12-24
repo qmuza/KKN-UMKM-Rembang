@@ -14,6 +14,7 @@ import {
   createColumnHelper,
   createPaginatedRowModel,
   createSortedRowModel,
+  metaHelper,
   type RowData,
   rowPaginationFeature,
   rowSortingFeature,
@@ -39,7 +40,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+/** `hideBelow` drops a less important column on screens narrower than the breakpoint. */
+type DataTableColumnMeta = { hideBelow?: "md" | "lg" };
+
 const dataTableFeatures = tableFeatures({
+  columnMeta: metaHelper<DataTableColumnMeta>(),
   rowSortingFeature,
   rowPaginationFeature,
   sortedRowModel: createSortedRowModel(),
@@ -89,8 +94,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
       type="button"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        "-ml-2 inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 outline-none select-none hover:bg-secondary hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-        sorted && "text-foreground",
+        "group/sort -ml-2 inline-flex h-7 items-center gap-1 rounded-md px-2 font-semibold transition-colors duration-150 outline-none select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
         className,
       )}
     >
@@ -98,7 +102,10 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
       <HugeiconsIcon
         icon={icon}
         aria-hidden="true"
-        className={cn("size-3.5 shrink-0", sorted ? "text-foreground" : "opacity-50")}
+        className={cn(
+          "size-3.5 shrink-0 text-muted-foreground transition-opacity duration-150",
+          !sorted && "opacity-0 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100",
+        )}
         strokeWidth={2}
       />
     </ButtonPrimitive>
@@ -148,7 +155,10 @@ function DataTable<TData extends RowData>({
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
+                <TableHead
+                  key={header.id}
+                  data-hide-below={header.column.columnDef.meta?.hideBelow}
+                >
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                 </TableHead>
               ))}
@@ -159,7 +169,7 @@ function DataTable<TData extends RowData>({
           {rows.map((row) => (
             <TableRow key={row.id}>
               {row.getAllCells().map((cell) => (
-                <TableCell key={cell.id}>
+                <TableCell key={cell.id} data-hide-below={cell.column.columnDef.meta?.hideBelow}>
                   <table.FlexRender cell={cell} />
                 </TableCell>
               ))}
@@ -169,14 +179,14 @@ function DataTable<TData extends RowData>({
       </Table>
 
       {pageCount > 1 && (
-        <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between border-t px-3 py-3 text-sm text-muted-foreground">
           <span className="tabular-nums">
-            Halaman {pageIndex + 1} dari {pageCount}
+            {pageIndex * pageSize + 1}-{pageIndex * pageSize + rows.length} dari {data.length}
           </span>
           <div className="flex items-center gap-1.5">
             <Button
               type="button"
-              size="xs"
+              size="sm"
               variant="outline"
               disabled={!table.getCanPreviousPage()}
               icon={<HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" strokeWidth={2} />}
@@ -186,7 +196,7 @@ function DataTable<TData extends RowData>({
             </Button>
             <Button
               type="button"
-              size="xs"
+              size="sm"
               variant="outline"
               disabled={!table.getCanNextPage()}
               icon={<HugeiconsIcon icon={ArrowRight01Icon} aria-hidden="true" strokeWidth={2} />}

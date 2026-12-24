@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import { FormError } from "@/components/form-error";
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+} from "@/components/ui/autocomplete";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -65,6 +72,7 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
     };
   }
 
+  const kategori = control("kategori");
   const defaults = getFormDefaults(initial, submitted);
   const submitLabel = initial ? "Simpan perubahan" : "Tambah UMKM";
 
@@ -79,7 +87,7 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
           <CardTitle>Informasi usaha</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="nama">Nama usaha</FieldLabel>
               <Input
@@ -92,26 +100,37 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
 
             <Field>
               <FieldLabel htmlFor="kategori">Kategori</FieldLabel>
-              <Input
-                {...control("kategori")}
-                required
-                placeholder="Kuliner, Kriya, Jasa, Furnitur..."
-                list="kategori-options"
-              />
-              <datalist id="kategori-options">
-                {suggestedCategories.map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </datalist>
+              <Autocomplete
+                key={kategori.defaultValue}
+                name="kategori"
+                defaultValue={kategori.defaultValue}
+                openOnFocus
+              >
+                <AutocompleteInput
+                  id="kategori"
+                  required
+                  aria-invalid={kategori["aria-invalid"]}
+                  placeholder="Pilih atau tulis kategori"
+                />
+                <AutocompleteContent>
+                  <AutocompleteList>
+                    {suggestedCategories.map((category) => (
+                      <AutocompleteItem key={category} value={category}>
+                        {category}
+                      </AutocompleteItem>
+                    ))}
+                  </AutocompleteList>
+                </AutocompleteContent>
+              </Autocomplete>
               <FieldError>{fieldErrors?.kategori}</FieldError>
             </Field>
 
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="deskripsi">Deskripsi singkat (opsional)</FieldLabel>
+              <FieldLabel htmlFor="deskripsi">Deskripsi (opsional)</FieldLabel>
               <Textarea
                 {...control("deskripsi")}
                 rows={4}
-                placeholder="Jelaskan produk atau layanan usaha secara singkat."
+                placeholder="Produk atau layanan yang ditawarkan"
               />
             </Field>
 

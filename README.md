@@ -98,6 +98,8 @@ on conflict (id) do update set role = excluded.role;
 
 Masuk ke dashboard melalui `/admin/login`.
 
+Untuk melihat halaman admin tanpa login saat pengembangan, setel `DEV_SKIP_ADMIN_CHECK=true` di `.env.local`, lalu jalankan ulang `bun run dev`. Pengaturan ini hanya melewati pemeriksaan di aplikasi. Data tetap dilindungi RLS Supabase, sehingga draft tidak tampil dan perubahan tidak tersimpan tanpa login. Build produksi mengabaikannya.
+
 ## Perintah
 
 ```bash

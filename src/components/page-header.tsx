@@ -1,0 +1,41 @@
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
+
+import { Typography } from "@/components/ui/typography";
+
+type PageHeaderProps = {
+  title: string;
+  parent?: { href: string; label: string };
+  children?: React.ReactNode;
+};
+
+/** The title row of an admin page. `parent` turns it into a breadcrumb; children are its actions. */
+export function PageHeader({ title, parent, children }: PageHeaderProps) {
+  return (
+    <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+        {parent && (
+          <>
+            <Link
+              href={parent.href}
+              className="text-2xl tracking-tight text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            >
+              {parent.label}
+            </Link>
+            <HugeiconsIcon
+              icon={ArrowRight01Icon}
+              aria-hidden="true"
+              className="size-5 shrink-0 text-muted-foreground"
+              strokeWidth={1.75}
+            />
+          </>
+        )}
+        <Typography variant="h1" clamp={2} className="min-w-0">
+          {title}
+        </Typography>
+      </div>
+      {children}
+    </div>
+  );
+}
