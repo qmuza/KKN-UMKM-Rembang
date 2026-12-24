@@ -51,7 +51,7 @@ const columns = columnHelper.columns([
     cell: ({ row }) => {
       const umkm = row.original;
       return (
-        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-64 xl:w-xs">
+        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-60 xl:w-64 2xl:w-xs">
           <Link
             href={`/admin/umkm/${umkm.id}/edit`}
             className="block truncate font-medium underline-offset-4 hover:underline"

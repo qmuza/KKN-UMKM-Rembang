@@ -1,8 +1,8 @@
-function coordinate(raw: string | undefined, fallback: number, limit: number) {
-  if (!raw?.trim()) return fallback;
+function coordinate(raw: string | undefined, limit: number) {
+  if (!raw?.trim()) return null;
 
-  const value = Number(raw);
-  return Math.abs(value) <= limit ? value : fallback;
+  const value = Number(raw.replace(",", "."));
+  return Math.abs(value) <= limit ? value : null;
 }
 
 // Next.js only inlines NEXT_PUBLIC_* into client bundles when each variable is read by its full name.
@@ -18,13 +18,13 @@ const locationParts = [
   ...(regency ? [`Kabupaten ${regency}`] : []),
 ];
 
-const hasMapCenter = Boolean(
-  process.env.NEXT_PUBLIC_MAP_CENTER_LAT?.trim() && process.env.NEXT_PUBLIC_MAP_CENTER_LNG?.trim(),
-);
-const mapCenter: [number, number] = [
-  coordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LAT, -2.5489, 90),
-  coordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LNG, 118.0149, 180),
-];
+const latitude = coordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LAT, 90);
+const longitude = coordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LNG, 180);
+// Without a valid center, show the whole country instead of open sea.
+const mapView: { mapCenter: [number, number]; mapZoom: number } =
+  latitude === null || longitude === null
+    ? { mapCenter: [-2.5489, 118.0149], mapZoom: 5 }
+    : { mapCenter: [latitude, longitude], mapZoom: 17 };
 
 export const siteConfig = {
   villageName,
@@ -43,9 +43,7 @@ export const siteConfig = {
     ...locationParts,
     programName,
   ],
-  mapCenter,
-  // Without a configured center, show the whole country instead of open sea.
-  mapZoom: hasMapCenter ? 17 : 5,
+  ...mapView,
   openGraph: {
     type: "website",
     locale: "id_ID",

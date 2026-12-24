@@ -152,7 +152,7 @@ export function UmkmForm({ initial, loading = false, onAddAnother }: UmkmFormPro
               <FieldContent>
                 <FieldLabel htmlFor="is_published">Tayangkan di katalog publik</FieldLabel>
                 <FieldDescription>
-                  Jika tidak dicentang, data disimpan sebagai draft.
+                  Pastikan pemilik usaha sudah setuju. Tanpa centang, data disimpan sebagai draft.
                 </FieldDescription>
               </FieldContent>
             </Field>

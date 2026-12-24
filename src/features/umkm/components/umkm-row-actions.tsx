@@ -93,6 +93,7 @@ export function UmkmRowActions({ umkm }: { umkm: Umkm }) {
             <AlertDialogTitle>Hapus {nama}?</AlertDialogTitle>
             <AlertDialogDescription>
               Data usaha ini dihapus permanen dan tidak dapat dikembalikan.
+              {umkm.is_published && " Jika hanya tutup sementara, ubah menjadi draft."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deletion.error && (

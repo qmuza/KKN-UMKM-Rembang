@@ -69,8 +69,8 @@ Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deplo
 ## Setup Supabase
 
 1. Buat project baru di [supabase.com](https://supabase.com).
-2. Salin `Project URL` dan publishable key (atau legacy `anon` key) ke `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
-3. Buka **SQL Editor**, jalankan isi setiap file di `supabase/migrations` satu per satu, sesuai urutan nama file.
+2. Salin `Project URL` dan publishable key (atau legacy `anon` key, jangan secret key) ke `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
+3. Buka **SQL Editor**, jalankan isi setiap file di `supabase/migrations` satu per satu, sesuai urutan nama file. Jalankan setiap file satu kali saja.
 
 Migrasi tersebut membuat:
 
@@ -79,12 +79,14 @@ Migrasi tersebut membuat:
 - kebijakan Row Level Security,
 - bucket Storage `umkm-images` untuk foto produk (JPG, PNG, WebP, atau AVIF, maksimal 5 MB).
 
-Jika memakai Supabase CLI:
+Sebagai pengganti langkah 3, dengan Supabase CLI:
 
 ```bash
 supabase link --project-ref <project-ref>
 supabase db push
 ```
+
+Jika halaman menampilkan "Gagal memuat data UMKM", lihat kode di log server (terminal, atau **Logs** di Vercel). `PGRST205` berarti migrasi belum dijalankan. `PGRST301` berarti key salah.
 
 ## Membuat akun administrator
 
@@ -95,8 +97,11 @@ insert into public.profiles (id, role)
 select id, 'admin'
 from auth.users
 where email = 'admin@desa.id'
-on conflict (id) do update set role = excluded.role;
+on conflict (id) do update set role = excluded.role
+returning id, role;
 ```
+
+Jika hasilnya kosong, email tersebut tidak cocok dengan akun mana pun.
 
 Masuk ke dashboard melalui `/admin/login`.
 
@@ -154,11 +159,10 @@ Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigura
 
 ## Deployment per desa
 
-1. Import repository ini ke Vercel.
-2. Isi semua environment variable pada project Vercel sesuai desa.
-3. Deploy.
-4. Buat project Supabase terpisah atau gunakan database yang sama dengan data UMKM masing-masing desa.
-5. Jalankan migrasi pada database tujuan.
+1. Buat project Supabase khusus untuk desa ini, jalankan migrasi, lalu buat akun administrator. Jangan memakai satu database untuk beberapa desa, karena semua data akan tercampur.
+2. Import repository ini ke Vercel.
+3. Isi semua environment variable pada project Vercel sesuai desa.
+4. Deploy. Setiap kali environment variable diubah, lakukan **Redeploy**.
 
 Tidak perlu konfigurasi tambahan untuk peta karena memakai OpenStreetMap.
 
