@@ -5,31 +5,16 @@ import { useMap } from "react-leaflet";
 
 import { siteConfig } from "@/config/site";
 import { BaseMap } from "@/features/umkm/components/base-map";
+import { MapFocus } from "@/features/umkm/components/map-focus";
 import { UmkmMarker } from "@/features/umkm/components/umkm-marker";
-import { getCoordinates } from "@/features/umkm/lib/location";
+import { getCoordinates, villageZoom } from "@/features/umkm/lib/location";
 import type { Umkm } from "@/features/umkm/types";
-import { prefersReducedMotion } from "@/lib/motion";
 
 type UmkmMapCanvasProps = {
   umkm: Umkm[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
-
-const villageZoom = 17;
-
-function MapFocus({ latitude, longitude }: { latitude: number; longitude: number }) {
-  const map = useMap();
-
-  useEffect(() => {
-    map.flyTo([latitude, longitude], Math.max(map.getZoom(), villageZoom), {
-      animate: !prefersReducedMotion(),
-      duration: 0.8,
-    });
-  }, [map, latitude, longitude]);
-
-  return null;
-}
 
 type MapBoundsProps = { south: number; west: number; north: number; east: number };
 

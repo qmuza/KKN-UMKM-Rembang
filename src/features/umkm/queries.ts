@@ -1,6 +1,7 @@
 import "server-only";
 import { requireAdmin } from "@/features/auth/queries";
 import { demoUmkm } from "@/features/umkm/lib/demo-data";
+import { umkmIdInput } from "@/features/umkm/schema";
 import type { Umkm } from "@/features/umkm/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getPublicClient } from "@/lib/supabase/public";
@@ -41,6 +42,9 @@ export async function getAdminUmkm() {
 
 export async function getUmkmByID(id: string) {
   await requireAdmin();
+
+  // The ID comes from the URL, and Postgres rejects a malformed UUID with an error.
+  if (!umkmIdInput.safeParse({ id }).success) return null;
 
   const supabase = await createSessionClient();
   const { data, error } = await supabase.from("umkm").select("*").eq("id", id).maybeSingle();

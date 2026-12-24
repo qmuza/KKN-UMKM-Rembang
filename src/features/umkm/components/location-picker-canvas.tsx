@@ -1,24 +1,20 @@
 "use client";
 
 import { divIcon, type Marker as LeafletMarker } from "leaflet";
-import { useEffect, useRef } from "react";
-import { Marker, useMap, useMapEvents } from "react-leaflet";
+import { useRef } from "react";
+import { Marker, useMapEvents } from "react-leaflet";
 
 import { siteConfig } from "@/config/site";
 import { BaseMap } from "@/features/umkm/components/base-map";
-import { prefersReducedMotion } from "@/lib/motion";
+import { MapFocus } from "@/features/umkm/components/map-focus";
+import { villageZoom } from "@/features/umkm/lib/location";
 
 type LocationPickerCanvasProps = {
   position: [number, number] | null;
   onChange: (latitude: number, longitude: number) => void;
 };
 
-const villageZoom = 17;
 const pickerIcon = divIcon({ className: "map-marker map-marker-active", iconSize: [28, 28] });
-
-function roundCoord(value: number) {
-  return Number(value.toFixed(6));
-}
 
 function MapClickHandler({
   onChange,
@@ -27,23 +23,9 @@ function MapClickHandler({
 }) {
   useMapEvents({
     click(event) {
-      onChange(roundCoord(event.latlng.lat), roundCoord(event.latlng.lng));
+      onChange(event.latlng.lat, event.latlng.lng);
     },
   });
-  return null;
-}
-
-function MapCenterSync({ position }: { position: [number, number] | null }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (!position) return;
-    map.flyTo(position, Math.max(map.getZoom(), villageZoom), {
-      animate: !prefersReducedMotion(),
-      duration: 0.5,
-    });
-  }, [map, position]);
-
   return null;
 }
 
@@ -57,7 +39,7 @@ export function LocationPickerCanvas({ position, onChange }: LocationPickerCanva
       picking
     >
       <MapClickHandler onChange={onChange} />
-      <MapCenterSync position={position} />
+      {position && <MapFocus latitude={position[0]} longitude={position[1]} />}
       {position && (
         <Marker
           ref={markerRef}
@@ -67,7 +49,7 @@ export function LocationPickerCanvas({ position, onChange }: LocationPickerCanva
           eventHandlers={{
             dragend() {
               const next = markerRef.current?.getLatLng();
-              if (next) onChange(roundCoord(next.lat), roundCoord(next.lng));
+              if (next) onChange(next.lat, next.lng);
             },
           }}
         />

@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 async function Catalog() {
   const { data, status } = await getCatalog();
+  if (status === "failed") return <CatalogNotice status={status} />;
 
   return (
     <>
