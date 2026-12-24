@@ -19,14 +19,14 @@ export function PageHeader({ title, parent, children }: PageHeaderProps) {
           <>
             <Link
               href={parent.href}
-              className="text-2xl tracking-tight text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              className="font-heading text-base text-muted-foreground transition-colors duration-150 hover:text-foreground max-sm:w-full sm:text-2xl sm:tracking-tight"
             >
               {parent.label}
             </Link>
             <HugeiconsIcon
               icon={ArrowRight01Icon}
               aria-hidden="true"
-              className="size-5 shrink-0 text-muted-foreground"
+              className="size-5 shrink-0 text-muted-foreground max-sm:hidden"
               strokeWidth={1.75}
             />
           </>

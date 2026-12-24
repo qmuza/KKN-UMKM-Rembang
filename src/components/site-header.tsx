@@ -1,18 +1,19 @@
 import Link from "next/link";
 
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 
 const sections = [
-  { href: "#katalog", label: "Katalog" },
-  { href: "#tentang", label: "Tentang" },
+  { href: "/#katalog", label: "Katalog" },
+  { href: "/#tentang", label: "Tentang" },
 ];
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 bg-background safe-top">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-8">
+    <header className="sticky top-0 z-40 bg-background safe-top sm:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-0">
         <Link href="/">
           <Brand name={siteConfig.headerBrand} />
         </Link>
@@ -22,13 +23,15 @@ export function SiteHeader() {
             <Button
               key={href}
               variant="ghost"
+              shape="pill"
               className="hidden sm:inline-flex"
               render={<a href={href} />}
             >
               {label}
             </Button>
           ))}
-          <Button variant="outline" render={<Link href="/admin" />}>
+          <ThemeToggle />
+          <Button variant="outline" shape="pill" render={<Link href="/admin" />}>
             Admin
           </Button>
         </nav>

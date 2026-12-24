@@ -164,13 +164,19 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
         longitudeError={fieldErrors.longitude?.[0]}
       />
 
-      <Field orientation="horizontal">
-        <Checkbox id="is_published" name="is_published" defaultChecked={defaults.isPublished} />
-        <FieldContent>
-          <FieldLabel htmlFor="is_published">Tayangkan di katalog publik</FieldLabel>
-          <FieldDescription>Jika tidak dicentang, data disimpan sebagai draft.</FieldDescription>
-        </FieldContent>
-      </Field>
+      <Card>
+        <CardContent>
+          <Field orientation="horizontal">
+            <Checkbox id="is_published" name="is_published" defaultChecked={defaults.isPublished} />
+            <FieldContent>
+              <FieldLabel htmlFor="is_published">Tayangkan di katalog publik</FieldLabel>
+              <FieldDescription>
+                Jika tidak dicentang, data disimpan sebagai draft.
+              </FieldDescription>
+            </FieldContent>
+          </Field>
+        </CardContent>
+      </Card>
 
       <FormError message={error} />
 

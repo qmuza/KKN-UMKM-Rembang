@@ -1,7 +1,7 @@
-import { Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 
+import { getCategoryIcon } from "@/features/umkm/lib/categories";
 import { getPhotoUrl } from "@/features/umkm/lib/photo";
 import type { Umkm } from "@/features/umkm/types";
 
@@ -14,8 +14,13 @@ type UmkmPhotoProps = {
 export function UmkmPhoto({ umkm, sizes }: UmkmPhotoProps) {
   if (!umkm.foto_path) {
     return (
-      <div className="flex h-full items-center justify-center bg-muted text-muted-foreground">
-        <HugeiconsIcon icon={Store01Icon} aria-hidden="true" className="size-1/4" strokeWidth={1} />
+      <div className="flex h-full items-center justify-center bg-elevated bg-dots text-muted-foreground">
+        <HugeiconsIcon
+          icon={getCategoryIcon(umkm.kategori)}
+          aria-hidden="true"
+          className="size-1/5 min-h-6 min-w-6"
+          strokeWidth={1.25}
+        />
       </div>
     );
   }

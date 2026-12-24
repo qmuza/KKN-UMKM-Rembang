@@ -1,31 +1,28 @@
-import { Store01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
 export default function NotFound() {
   return (
-    <main className="flex flex-1 bg-dots">
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HugeiconsIcon icon={Store01Icon} aria-hidden="true" strokeWidth={1.75} />
-          </EmptyMedia>
-          <EmptyTitle>Halaman tidak ditemukan</EmptyTitle>
-          <EmptyDescription>
-            Halaman yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
-          </EmptyDescription>
-        </EmptyHeader>
-        <Button render={<Link href="/" />}>Kembali ke katalog</Button>
-      </Empty>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="flex flex-1 border-t bg-dots">
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>Halaman tidak ditemukan</EmptyTitle>
+            <EmptyDescription>
+              Halaman yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
+            </EmptyDescription>
+          </EmptyHeader>
+          <Button shape="pill" render={<Link href="/" />}>
+            Kembali ke katalog
+          </Button>
+        </Empty>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
