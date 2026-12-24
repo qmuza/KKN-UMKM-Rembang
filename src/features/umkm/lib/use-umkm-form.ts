@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { parseUmkmForm, type UmkmFieldErrors } from "@/features/umkm/lib/form-data";
 import { useSaveUmkm } from "@/features/umkm/lib/use-save-umkm";
@@ -13,6 +13,14 @@ export function useUmkmForm(initial: Umkm | undefined, onAddAnother?: () => void
   const [pressed, setPressed] = useState<SubmitButton>("submit");
   const { save, saving, error } = useSaveUmkm(initial?.id);
   const photo = useUmkmPhoto(initial?.foto_path ?? null);
+
+  const focused = useRef<Element | null>(null);
+  const busy = photo.uploading || saving;
+
+  // The form is inert while it saves, which drops the focus. A failed save gives it back.
+  useEffect(() => {
+    if (!busy && focused.current instanceof HTMLElement) focused.current.focus();
+  }, [busy]);
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,6 +38,7 @@ export function useUmkmForm(initial: Umkm | undefined, onAddAnother?: () => void
       return;
     }
 
+    focused.current = document.activeElement;
     try {
       const foto_path = await photo.upload();
       // The admin may have discarded the form during the upload.
@@ -43,7 +52,7 @@ export function useUmkmForm(initial: Umkm | undefined, onAddAnother?: () => void
     fieldErrors,
     photo,
     /** The button that started the save, while it runs. */
-    saving: (photo.uploading || saving) && pressed,
+    saving: busy && pressed,
     error,
     handleSubmit,
   };

@@ -130,7 +130,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
       <GridFrame className="lg:grid-cols-5">
         <div ref={listRef} className="min-w-0 scroll-mt-16 lg:col-span-3">
           {/* The loaded catalog replaces this one, so anything typed before then would be lost. */}
-          <div className="sticky top-16 z-10 border-b bg-background p-4" inert={!data}>
+          <div className="below-site-header z-10 border-b bg-background p-4" inert={!data}>
             <SearchInput
               label="Cari UMKM"
               value={query}

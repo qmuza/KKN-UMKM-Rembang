@@ -2,8 +2,8 @@ import { ALL_CATEGORIES, filterCatalog, listCategories } from "@/features/umkm/l
 import type { Umkm } from "@/features/umkm/types";
 import { createRememberedState } from "@/lib/remembered-state";
 
-const useQuery = createRememberedState("");
-const useCategory = createRememberedState(ALL_CATEGORIES);
+const [useQuery] = createRememberedState("");
+const [useCategory] = createRememberedState(ALL_CATEGORIES);
 
 export function useCatalogFilter(data: Umkm[]) {
   const [query, setQuery] = useQuery();

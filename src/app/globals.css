@@ -267,6 +267,12 @@
   height: calc(100dvh - var(--site-header));
 }
 
+/* Sticks right below the site header, which grows with the safe area of the screen. */
+@utility below-site-header {
+  position: sticky;
+  top: calc(var(--site-header) + env(safe-area-inset-top, 0px));
+}
+
 /* The dotted margin outside the page rails. */
 @utility bg-dots {
   background-image: radial-gradient(var(--border) 1px, transparent 1px);

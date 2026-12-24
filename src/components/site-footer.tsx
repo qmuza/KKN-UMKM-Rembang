@@ -16,6 +16,7 @@ export function SiteFooter() {
   return (
     <footer className="dark bg-night text-foreground">
       <div className="relative h-112 overflow-hidden sm:px-8">
+        {/* Drawn 650px wide on a phone. The smaller size saves 75 KB, and the grain hides it. */}
         <Image
           src="/ribbon.webp"
           alt=""

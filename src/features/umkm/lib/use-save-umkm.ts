@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import type { z } from "zod";
 
 import { toast } from "@/components/ui/toast";
+import { forgetDashboardState } from "@/features/umkm/lib/dashboard-state";
 import type { umkmInput } from "@/features/umkm/schema";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
@@ -21,10 +22,13 @@ export function useSaveUmkm(id: string | undefined) {
 
   const creation = useMutation(
     rpc.umkm.createUmkm.mutationOptions({
-      onSuccess: (_, { nama, is_published }) =>
+      onSuccess: (_, { nama, is_published }) => {
+        // An earlier search or filter could hide the new record.
+        forgetDashboardState();
         confirmSaved(
           `${nama} ${is_published ? "ditambahkan ke katalog" : "disimpan sebagai draft"}`,
-        ),
+        );
+      },
     }),
   );
   const update = useMutation(

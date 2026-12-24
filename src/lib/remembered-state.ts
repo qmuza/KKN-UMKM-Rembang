@@ -4,7 +4,7 @@ import { useState } from "react";
 export function createRememberedState<T>(initial: T) {
   let remembered = initial;
 
-  return function useRememberedState() {
+  function useRememberedState() {
     const [value, setValue] = useState(remembered);
 
     function remember(next: T) {
@@ -13,5 +13,12 @@ export function createRememberedState<T>(initial: T) {
     }
 
     return [value, remember] as const;
-  };
+  }
+
+  /** Starts over the next time the page opens. */
+  function forget() {
+    remembered = initial;
+  }
+
+  return [useRememberedState, forget] as const;
 }

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import { Typography } from "@/components/ui/typography";
 
 export default function NotFound() {
   return (
@@ -12,7 +13,9 @@ export default function NotFound() {
       <main className="flex flex-1 border-t bg-dots">
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>Halaman tidak ditemukan</EmptyTitle>
+            <Typography variant="h4" as="h1">
+              Halaman tidak ditemukan
+            </Typography>
             <EmptyDescription>
               Halaman yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
             </EmptyDescription>

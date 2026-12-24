@@ -25,7 +25,11 @@ export function FilterMenu({ label, value, options, onValueChange }: FilterMenuP
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<SearchInputAddonButton type="button" aria-label={label} />}>
+      <DropdownMenuTrigger
+        render={
+          <SearchInputAddonButton type="button" aria-label={`${label}: ${selected?.label ?? ""}`} />
+        }
+      >
         <HugeiconsIcon icon={FilterHorizontalIcon} aria-hidden="true" strokeWidth={1.75} />
         <span className="max-w-32 truncate">{selected?.label}</span>
         <HugeiconsIcon

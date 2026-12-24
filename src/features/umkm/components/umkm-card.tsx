@@ -38,7 +38,7 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
       </div>
       {umkm ? (
         <div className="min-w-0">
-          <Typography variant="h3" clamp={2}>
+          <Typography variant="h3" as="h2" clamp={2}>
             <Link
               href={`/umkm/${umkm.slug}`}
               prefetch={false}
