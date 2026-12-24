@@ -1,12 +1,14 @@
 import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { cn } from "cn";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
 import type { Umkm } from "@/features/umkm/types";
 
 type UmkmCardProps = {
-  umkm: Umkm;
+  /** Omit while loading. */
+  umkm?: Umkm;
   isActive: boolean;
   onSelect: (id: string) => void;
 };
@@ -20,27 +22,39 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
       )}
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-lg border sm:aspect-3/2 sm:h-auto sm:w-full">
-        <UmkmPhoto umkm={umkm} sizes="(max-width: 640px) 100vw, 360px" />
-      </div>
-      <div className="min-w-0">
-        <Typography variant="h3" clamp={1}>
-          <ButtonPrimitive
-            aria-pressed={isActive}
-            onClick={() => onSelect(umkm.id)}
-            className="text-left outline-none after:absolute after:inset-0"
-          >
-            {umkm.nama}
-          </ButtonPrimitive>
-        </Typography>
-        <Typography variant="caption" clamp="truncate" className="mt-0.5">
-          {[umkm.kategori, umkm.alamat].filter(Boolean).join(" · ")}
-        </Typography>
-        {umkm.deskripsi && (
-          <Typography variant="body" clamp={2} className="mt-1.5 sm:mt-2">
-            {umkm.deskripsi}
-          </Typography>
+        {umkm ? (
+          <UmkmPhoto umkm={umkm} sizes="(max-width: 640px) 100vw, 360px" />
+        ) : (
+          <Skeleton className="size-full" />
         )}
       </div>
+      {umkm ? (
+        <div className="min-w-0">
+          <Typography variant="h3" clamp={1}>
+            <ButtonPrimitive
+              aria-pressed={isActive}
+              onClick={() => onSelect(umkm.id)}
+              className="text-left outline-none after:absolute after:inset-0"
+            >
+              {umkm.nama}
+            </ButtonPrimitive>
+          </Typography>
+          <Typography variant="caption" clamp="truncate" className="mt-0.5">
+            {[umkm.kategori, umkm.alamat].filter(Boolean).join(" · ")}
+          </Typography>
+          {umkm.deskripsi && (
+            <Typography variant="body" clamp={2} className="mt-1.5 sm:mt-2">
+              {umkm.deskripsi}
+            </Typography>
+          )}
+        </div>
+      ) : (
+        <div className="min-w-0 flex-1 space-y-2 py-1">
+          <Skeleton className="h-4 w-3/5" />
+          <Skeleton className="h-3 w-4/5" />
+          <Skeleton className="h-3.5 w-full" />
+        </div>
+      )}
     </article>
   );
 }

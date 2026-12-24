@@ -17,12 +17,15 @@ function isAdminView(value: string): value is AdminView {
   return value === "all" || value === "incomplete" || value === "draft";
 }
 
-export function AdminDashboard({ data }: { data: Umkm[] }) {
+const noUmkm: Umkm[] = [];
+
+/** Omit `data` while it loads. */
+export function AdminDashboard({ data }: { data?: Umkm[] }) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<AdminView>("all");
 
-  const summary = summarizeDashboard(data);
-  const filtered = filterAdminUmkm(data, view, query);
+  const summary = summarizeDashboard(data ?? noUmkm);
+  const filtered = data && filterAdminUmkm(data, view, query);
 
   const viewOptions = [
     { value: "all", label: "Semua", count: summary.total },
@@ -41,25 +44,28 @@ export function AdminDashboard({ data }: { data: Umkm[] }) {
         </Button>
       </PageHeader>
 
-      <SearchInput
-        label="Cari UMKM"
-        value={query}
-        onValueChange={setQuery}
-        placeholder="Cari nama, kategori, atau alamat"
-        shortcut
-        endAddon={
-          <FilterMenu
-            label="Filter status UMKM"
-            value={view}
-            options={viewOptions}
-            onValueChange={(next) => {
-              if (isAdminView(next)) setView(next);
-            }}
-          />
-        }
-      />
+      {/* The loaded page replaces this one, so anything typed before then would be lost. */}
+      <div inert={!data}>
+        <SearchInput
+          label="Cari UMKM"
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Cari nama, kategori, atau alamat"
+          shortcut
+          endAddon={
+            <FilterMenu
+              label="Filter status UMKM"
+              value={view}
+              options={viewOptions}
+              onValueChange={(next) => {
+                if (isAdminView(next)) setView(next);
+              }}
+            />
+          }
+        />
+      </div>
 
-      <UmkmTable data={filtered} hasAnyData={data.length > 0} />
+      <UmkmTable data={filtered} hasAnyData={Boolean(data?.length)} />
     </div>
   );
 }

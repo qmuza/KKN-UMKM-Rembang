@@ -17,6 +17,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
 import { UmkmRowActions } from "@/features/umkm/components/umkm-row-actions";
 import { getMissingFields, type MissingField } from "@/features/umkm/lib/dashboard";
@@ -34,6 +35,14 @@ const columnHelper = createDataTableColumnHelper<Umkm>();
 
 const columns = columnHelper.columns([
   columnHelper.accessor("nama", {
+    meta: {
+      skeleton: (
+        <div className="flex h-10 w-40 flex-col justify-center gap-2 sm:w-64 xl:w-xs">
+          <Skeleton className="h-3.5 w-3/5" />
+          <Skeleton className="h-3 w-4/5" />
+        </div>
+      ),
+    },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Usaha" />,
     cell: ({ row }) => {
       const umkm = row.original;
@@ -55,11 +64,12 @@ const columns = columnHelper.columns([
     },
   }),
   columnHelper.accessor("kategori", {
-    meta: { hideBelow: "md" },
+    meta: { hideBelow: "md", skeleton: <Skeleton className="h-3.5 w-20" /> },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Kategori" />,
     cell: ({ getValue }) => <span className="block max-w-40 truncate">{getValue()}</span>,
   }),
   columnHelper.accessor("is_published", {
+    meta: { skeleton: <Skeleton className="h-5 w-14" /> },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Status" />,
     cell: ({ getValue }) => {
       const published = getValue();
@@ -72,7 +82,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.accessor((row) => getMissingFields(row).length, {
     id: "kelengkapan",
-    meta: { hideBelow: "xl" },
+    meta: { hideBelow: "xl", skeleton: <Skeleton className="h-3.5 w-32" /> },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Kelengkapan" />,
     cell: ({ row }) => {
       const missing = getMissingFields(row.original);
@@ -86,7 +96,7 @@ const columns = columnHelper.columns([
     },
   }),
   columnHelper.accessor("updated_at", {
-    meta: { hideBelow: "md" },
+    meta: { hideBelow: "md", skeleton: <Skeleton className="h-3.5 w-24" /> },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Diperbarui" />,
     cell: ({ getValue }) => (
       <span className="text-muted-foreground tabular-nums">
@@ -96,6 +106,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.display({
     id: "actions",
+    meta: { skeleton: <Skeleton className="ml-auto size-7.5" /> },
     header: () => <span className="sr-only">Aksi</span>,
     cell: ({ row }) => (
       <div className="flex justify-end">
@@ -107,7 +118,7 @@ const columns = columnHelper.columns([
 
 const defaultSorting = [{ id: "updated_at", desc: true }];
 
-export function UmkmTable({ data, hasAnyData = false }: { data: Umkm[]; hasAnyData?: boolean }) {
+export function UmkmTable({ data, hasAnyData = false }: { data?: Umkm[]; hasAnyData?: boolean }) {
   return (
     <DataTable
       columns={columns}

@@ -2,29 +2,56 @@
 
 import { Delete02Icon, Image01Icon, ImageUploadIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { isDefinedError } from "@orpc/client";
+import { useMutationState } from "@tanstack/react-query";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { photoExtensions } from "@/features/umkm/lib/photo";
+import { getPhotoFileError, photoExtensions } from "@/features/umkm/lib/photo";
+import { photoUploadKey } from "@/features/umkm/lib/use-umkm-photo";
+import { getErrorMessage } from "@/rpc/error-message";
 
 type UmkmPhotoFieldProps = {
   previewUrl: string | null;
-  error?: string;
+  file: File | null;
   onChoose: (file: File) => void;
   onRemove: () => void;
 };
 
-export function UmkmPhotoField({ previewUrl, error, onChoose, onRemove }: UmkmPhotoFieldProps) {
+function getUploadErrorMessage(error: Error | null | undefined) {
+  if (!error) return undefined;
+  return isDefinedError(error) ? getErrorMessage(error, {}) : "Foto gagal diunggah. Coba lagi.";
+}
+
+export function UmkmPhotoField({ previewUrl, file, onChoose, onRemove }: UmkmPhotoFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  // Matching on the file drops the error once another photo is chosen or this one is removed.
+  const uploadError = useMutationState({
+    filters: {
+      mutationKey: photoUploadKey,
+      predicate: (mutation) => mutation.state.variables === file,
+    },
+    select: (mutation) => mutation.state.error,
+  }).at(-1);
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const chosen = event.target.files?.[0];
     // Cleared so that choosing the same file again still fires a change.
     event.target.value = "";
-    if (file) onChoose(file);
+    if (!chosen) return;
+
+    const error = getPhotoFileError(chosen);
+    setFileError(error);
+    if (!error) onChoose(chosen);
+  }
+
+  function handleRemove() {
+    setFileError(null);
+    onRemove();
   }
 
   return (
@@ -78,14 +105,14 @@ export function UmkmPhotoField({ previewUrl, error, onChoose, onRemove }: UmkmPh
                 variant="ghost"
                 size="sm"
                 icon={<HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={1.75} />}
-                onClick={onRemove}
+                onClick={handleRemove}
               >
                 Hapus
               </Button>
             )}
           </div>
           <FieldDescription>JPG, PNG, WebP, atau AVIF, maksimal 5 MB.</FieldDescription>
-          <FieldError>{error}</FieldError>
+          <FieldError>{fileError ?? getUploadErrorMessage(uploadError)}</FieldError>
         </div>
       </div>
     </Field>
