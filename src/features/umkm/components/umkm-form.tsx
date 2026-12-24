@@ -149,7 +149,7 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
             <Input type="hidden" name="foto_path" value={photo.path ?? ""} />
             <UmkmPhotoField
               previewUrl={photo.previewUrl}
-              error={photo.error}
+              file={photo.file}
               onChoose={photo.choose}
               onRemove={photo.remove}
             />
