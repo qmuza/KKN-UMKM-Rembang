@@ -11,6 +11,7 @@ Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memf
 - Halaman setiap usaha di `/umkm/<slug>`, dengan pratinjau saat tautannya dibagikan.
 - Dashboard admin dengan autentikasi Supabase.
 - CRUD data UMKM: tambah, edit, hapus, dan status tayang/draft.
+- Unduh semua data UMKM sebagai file Excel.
 - Row Level Security: publik hanya bisa membaca data yang tayang.
 - Identitas desa, kecamatan, kabupaten, dan pusat peta diatur melalui environment variable.
 - Siap deploy ke Vercel.

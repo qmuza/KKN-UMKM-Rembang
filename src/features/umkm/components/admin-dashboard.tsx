@@ -8,6 +8,7 @@ import { FilterMenu } from "@/components/filter-menu";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
+import { ExportButton } from "@/features/umkm/components/export-button";
 import { UmkmTable } from "@/features/umkm/components/umkm-table";
 import { type AdminView, filterAdminUmkm, summarizeDashboard } from "@/features/umkm/lib/dashboard";
 import { useDashboardState } from "@/features/umkm/lib/dashboard-state";
@@ -37,12 +38,15 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
   return (
     <div className="space-y-4">
       <PageHeader title="Daftar UMKM">
-        <Button
-          icon={<HugeiconsIcon icon={Add01Icon} aria-hidden="true" strokeWidth={2} />}
-          render={<Link href="/admin/umkm/new" />}
-        >
-          Tambah UMKM
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <ExportButton data={data ?? noUmkm} />
+          <Button
+            icon={<HugeiconsIcon icon={Add01Icon} aria-hidden="true" strokeWidth={2} />}
+            render={<Link href="/admin/umkm/new" />}
+          >
+            Tambah UMKM
+          </Button>
+        </div>
       </PageHeader>
 
       {/* The loaded page replaces this one, so anything typed before then would be lost. */}
