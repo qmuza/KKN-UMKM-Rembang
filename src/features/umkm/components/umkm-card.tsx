@@ -13,6 +13,14 @@ type UmkmCardProps = {
   onSelect: (id: string) => void;
 };
 
+/**
+ * A click shows the business on the map. A new tab opens its page, and so does the keyboard, because
+ * the details on the map are many tab stops away from the card.
+ */
+function isPlainPointerClick(event: React.MouseEvent) {
+  return event.detail > 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
+
 export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
   return (
     <article
@@ -31,12 +39,12 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
       {umkm ? (
         <div className="min-w-0">
           <Typography variant="h3" clamp={2}>
-            {/* A click selects the business on the map. The link is for search engines and new tabs. */}
             <Link
               href={`/umkm/${umkm.slug}`}
               prefetch={false}
               aria-current={isActive}
-              onNavigate={(event) => {
+              onClick={(event) => {
+                if (!isPlainPointerClick(event)) return;
                 event.preventDefault();
                 onSelect(umkm.id);
               }}

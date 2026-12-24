@@ -3,7 +3,6 @@
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { useState } from "react";
 
 import { FilterMenu } from "@/components/filter-menu";
 import { PageHeader } from "@/components/page-header";
@@ -12,6 +11,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { UmkmTable } from "@/features/umkm/components/umkm-table";
 import { type AdminView, filterAdminUmkm, summarizeDashboard } from "@/features/umkm/lib/dashboard";
 import type { Umkm } from "@/features/umkm/types";
+import { useRememberedState } from "@/lib/use-remembered-state";
 
 function isAdminView(value: string): value is AdminView {
   return value === "all" || value === "incomplete" || value === "draft";
@@ -21,8 +21,9 @@ const noUmkm: Umkm[] = [];
 
 /** Omit `data` while it loads. */
 export function AdminDashboard({ data }: { data?: Umkm[] }) {
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState<AdminView>("all");
+  const [query, setQuery] = useRememberedState("admin-search", "");
+  const [savedView, setView] = useRememberedState("admin-view", "all");
+  const view = isAdminView(savedView) ? savedView : "all";
 
   const summary = summarizeDashboard(data ?? noUmkm);
   const filtered = data && filterAdminUmkm(data, view, query);
@@ -50,16 +51,14 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
           label="Cari UMKM"
           value={query}
           onValueChange={setQuery}
-          placeholder="Cari nama, kategori, atau alamat"
+          placeholder="Cari UMKM"
           shortcut
           endAddon={
             <FilterMenu
               label="Filter status UMKM"
               value={view}
               options={viewOptions}
-              onValueChange={(next) => {
-                if (isAdminView(next)) setView(next);
-              }}
+              onValueChange={setView}
             />
           }
         />

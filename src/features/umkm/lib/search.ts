@@ -1,10 +1,22 @@
 import type { Umkm } from "@/features/umkm/types";
 
-/** Whether a business mentions the query in its name, description, address or category. */
-export function matchesSearch(umkm: Umkm, query: string) {
-  const keyword = query.trim().toLowerCase();
+/**
+ * Finds the businesses that mention the query in their name, description, address or category. When
+ * none contains the phrase itself, it finds those that contain each of its words.
+ */
+export function searchUmkm(data: Umkm[], query: string) {
+  const phrase = query.trim().toLowerCase();
+  const entries = data.map((umkm) => ({
+    umkm,
+    text: [umkm.nama, umkm.deskripsi, umkm.alamat, umkm.kategori].join("\n").toLowerCase(),
+  }));
 
-  return [umkm.nama, umkm.deskripsi, umkm.alamat, umkm.kategori].some((value) =>
-    value?.toLowerCase().includes(keyword),
-  );
+  const exact = entries.filter(({ text }) => text.includes(phrase));
+  const words = phrase.split(/\s+/);
+  const matches =
+    exact.length > 0
+      ? exact
+      : entries.filter(({ text }) => words.every((word) => text.includes(word)));
+
+  return matches.map(({ umkm }) => umkm);
 }

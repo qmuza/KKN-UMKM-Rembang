@@ -23,7 +23,10 @@ import { UmkmRowActions } from "@/features/umkm/components/umkm-row-actions";
 import { getMissingFields, type MissingField } from "@/features/umkm/lib/dashboard";
 import type { Umkm } from "@/features/umkm/types";
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
+const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeZone: "Asia/Jakarta",
+});
 
 const missingLabels: Record<MissingField, string> = {
   foto: "foto",
@@ -110,7 +113,7 @@ const columns = columnHelper.columns([
     header: () => <span className="sr-only">Aksi</span>,
     cell: ({ row }) => (
       <div className="flex justify-end">
-        <UmkmRowActions id={row.original.id} nama={row.original.nama} />
+        <UmkmRowActions umkm={row.original} />
       </div>
     ),
   }),

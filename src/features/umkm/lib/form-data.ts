@@ -33,7 +33,7 @@ export function parseUmkmForm(formData: FormData): ParsedUmkmForm {
 
   const fieldErrors: UmkmFieldErrors = error ? z.flattenError(error).fieldErrors : {};
   if (koordinat && !position) {
-    fieldErrors.koordinat = ["Tulis latitude lalu longitude, contoh: -6.740500, 111.414200."];
+    fieldErrors.koordinat = ["Salin koordinat dari Google Maps, contoh: -6.740500, 111.414200."];
   }
 
   return error || fieldErrors.koordinat ? { fieldErrors } : { values: data };

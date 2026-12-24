@@ -71,6 +71,11 @@ function getSortIcon(sorted: false | "asc" | "desc") {
   return ArrowUpDownIcon;
 }
 
+function getAriaSort(sorted: false | "asc" | "desc") {
+  if (!sorted) return undefined;
+  return sorted === "asc" ? "ascending" : "descending";
+}
+
 function createDataTableColumnHelper<TData extends RowData>() {
   return createColumnHelper<DataTableFeatures, TData>();
 }
@@ -166,6 +171,7 @@ function DataTable<TData extends { id: string }>({
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
+                  aria-sort={getAriaSort(header.column.getIsSorted())}
                   data-hide-below={header.column.columnDef.meta?.hideBelow}
                 >
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}

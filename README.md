@@ -48,8 +48,8 @@ NEXT_PUBLIC_VILLAGE_TYPE=Desa
 NEXT_PUBLIC_DISTRICT=Kecamatan
 NEXT_PUBLIC_REGENCY=Kabupaten
 NEXT_PUBLIC_PROGRAM_NAME=KKN-PPM UGM
-NEXT_PUBLIC_MAP_CENTER_LAT=-2.5489
-NEXT_PUBLIC_MAP_CENTER_LNG=118.0149
+NEXT_PUBLIC_MAP_CENTER_LAT=
+NEXT_PUBLIC_MAP_CENTER_LNG=
 ```
 
 | Variabel                        | Keterangan                                           |
@@ -61,7 +61,7 @@ NEXT_PUBLIC_MAP_CENTER_LNG=118.0149
 | `NEXT_PUBLIC_DISTRICT`          | Nama kecamatan tanpa kata "Kecamatan".               |
 | `NEXT_PUBLIC_REGENCY`           | Nama kabupaten tanpa kata "Kabupaten".               |
 | `NEXT_PUBLIC_PROGRAM_NAME`      | Nama program KKN yang ditampilkan di halaman publik. |
-| `NEXT_PUBLIC_MAP_CENTER_LAT`    | Latitude pusat awal peta.                            |
+| `NEXT_PUBLIC_MAP_CENTER_LAT`    | Latitude pusat awal peta. Kosong: seluruh Indonesia. |
 | `NEXT_PUBLIC_MAP_CENTER_LNG`    | Longitude pusat awal peta.                           |
 
 Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deployment/build sendiri dengan env yang sesuai.

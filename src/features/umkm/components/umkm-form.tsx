@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
-import { FormError } from "@/components/form-error";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -18,13 +15,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site";
 import { CategoryInput } from "@/features/umkm/components/category-input";
+import { UmkmFormActions } from "@/features/umkm/components/umkm-form-actions";
 import { UmkmLocationField } from "@/features/umkm/components/umkm-location-field";
 import { UmkmPhotoField } from "@/features/umkm/components/umkm-photo-field";
 import { UnsavedChangesDialog } from "@/features/umkm/components/unsaved-changes-dialog";
-import { parseUmkmForm, type UmkmFieldErrors } from "@/features/umkm/lib/form-data";
 import { getCoordinates } from "@/features/umkm/lib/location";
-import { useSaveUmkm } from "@/features/umkm/lib/use-save-umkm";
-import { useUmkmPhoto } from "@/features/umkm/lib/use-umkm-photo";
+import { useUmkmForm } from "@/features/umkm/lib/use-umkm-form";
 import type { Umkm } from "@/features/umkm/types";
 
 type TextFieldName = "nama" | "kategori" | "deskripsi" | "alamat" | "kontak";
@@ -34,6 +30,8 @@ type UmkmFormProps = {
   initial?: Umkm;
   /** Stands in for the edit form while the record loads. */
   loading?: boolean;
+  /** Offers to save and start on the next record. Called once the record is saved. */
+  onAddAnother?: () => void;
 };
 
 function getFormDefaults({ initial, loading }: UmkmFormProps) {
@@ -44,30 +42,9 @@ function getFormDefaults({ initial, loading }: UmkmFormProps) {
   };
 }
 
-export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
-  const [fieldErrors, setFieldErrors] = useState<UmkmFieldErrors>({});
-  const { save, saving, error } = useSaveUmkm(initial?.id);
+export function UmkmForm({ initial, loading = false, onAddAnother }: UmkmFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const photo = useUmkmPhoto(initial?.foto_path ?? null);
-
-  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const form = event.currentTarget;
-    const { values, fieldErrors: invalid } = parseUmkmForm(new FormData(form));
-    setFieldErrors(invalid ?? {});
-    if (!values) {
-      const firstInvalid = form.elements.namedItem(Object.keys(invalid)[0] ?? "");
-      if (firstInvalid instanceof HTMLElement) firstInvalid.focus();
-      return;
-    }
-
-    try {
-      save({ ...values, foto_path: await photo.upload() });
-    } catch {
-      // The photo field shows why the upload failed.
-    }
-  }
+  const { fieldErrors, photo, saving, error, handleSubmit } = useUmkmForm(initial, onAddAnother);
 
   function control(name: TextFieldName) {
     return {
@@ -75,6 +52,7 @@ export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
       name,
       defaultValue: initial?.[name] ?? "",
       "aria-invalid": Boolean(fieldErrors[name]),
+      "aria-describedby": fieldErrors[name] && `${name}-error`,
     };
   }
 
@@ -87,7 +65,7 @@ export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
-        inert={loading}
+        inert={loading || saving !== false}
         aria-busy={loading || undefined}
         className="fields-loading space-y-6"
       >
@@ -104,7 +82,7 @@ export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
                   required
                   placeholder="Contoh: Keripik Pisang Sri Rejeki"
                 />
-                <FieldError>{fieldErrors.nama?.[0]}</FieldError>
+                <FieldError id="nama-error">{fieldErrors.nama?.[0]}</FieldError>
               </Field>
 
               <Field>
@@ -112,8 +90,9 @@ export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
                 <CategoryInput
                   defaultValue={kategori.defaultValue}
                   invalid={kategori["aria-invalid"]}
+                  errorId={kategori["aria-describedby"]}
                 />
-                <FieldError>{fieldErrors.kategori?.[0]}</FieldError>
+                <FieldError id="kategori-error">{fieldErrors.kategori?.[0]}</FieldError>
               </Field>
 
               <Field className="sm:col-span-2">
@@ -141,7 +120,7 @@ export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
                   inputMode="tel"
                   placeholder="0812-3456-7890"
                 />
-                <FieldError>{fieldErrors.kontak?.[0]}</FieldError>
+                <FieldError id="kontak-error">{fieldErrors.kontak?.[0]}</FieldError>
               </Field>
 
               <Input type="hidden" name="foto_path" value={photo.path ?? ""} />
@@ -180,19 +159,12 @@ export function UmkmForm({ initial, loading = false }: UmkmFormProps) {
           </CardContent>
         </Card>
 
-        <div className="sticky bottom-0 z-10 -mx-px border-t bg-background safe-bottom">
-          <div className="space-y-3 py-3">
-            <FormError message={error} />
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" render={<Link href="/admin" />}>
-                Batal
-              </Button>
-              <Button type="submit" loading={photo.uploading || saving}>
-                {defaults.submitLabel}
-              </Button>
-            </div>
-          </div>
-        </div>
+        <UmkmFormActions
+          submitLabel={defaults.submitLabel}
+          saving={saving}
+          canAddAnother={Boolean(onAddAnother)}
+          error={error}
+        />
       </form>
 
       <UnsavedChangesDialog formRef={formRef} hasNewPhoto={photo.file !== null} />

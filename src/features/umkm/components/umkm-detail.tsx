@@ -34,7 +34,7 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
       </div>
 
       {umkm.deskripsi && (
-        <Typography variant="body" className="mt-4 break-words">
+        <Typography variant="body" clamp={3} className="mt-4">
           {umkm.deskripsi}
         </Typography>
       )}
