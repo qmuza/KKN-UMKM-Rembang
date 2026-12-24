@@ -17,6 +17,14 @@ const categoryIcons = new Map([
 
 export const suggestedCategories = [...categoryIcons.keys()];
 
+/** Finds the category that differs from this one only in capitals, so both share one filter. */
+export function matchCategory(category: string, existing: string[]) {
+  const key = category.toLowerCase();
+  return (
+    [...suggestedCategories, ...existing].find((name) => name.toLowerCase() === key) ?? category
+  );
+}
+
 /** Admins can type their own category, which gets the general store icon. */
 export function getCategoryIcon(category: string) {
   return categoryIcons.get(category) ?? Store01Icon;

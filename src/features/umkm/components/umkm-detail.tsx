@@ -1,11 +1,11 @@
-import { Cancel01Icon, MapsIcon, WhatsappIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
+import { UmkmLinks } from "@/features/umkm/components/umkm-links";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
-import { directionsLink, getCoordinates } from "@/features/umkm/lib/location";
-import { whatsappLink } from "@/features/umkm/lib/whatsapp";
 import type { Umkm } from "@/features/umkm/types";
 
 type UmkmDetailProps = {
@@ -14,9 +14,6 @@ type UmkmDetailProps = {
 };
 
 export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
-  const contactHref = whatsappLink(umkm.kontak);
-  const coordinates = getCoordinates(umkm);
-
   return (
     <div>
       <div className="flex items-start gap-4">
@@ -42,31 +39,12 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
         </Typography>
       )}
 
-      {(contactHref || coordinates) && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {contactHref && (
-            <Button
-              className="flex-1"
-              icon={<HugeiconsIcon icon={WhatsappIcon} aria-hidden="true" strokeWidth={1.75} />}
-              render={<a href={contactHref} target="_blank" rel="noopener noreferrer" />}
-            >
-              Hubungi
-            </Button>
-          )}
-          {coordinates && (
-            <Button
-              variant="outline"
-              className="flex-1"
-              icon={<HugeiconsIcon icon={MapsIcon} aria-hidden="true" strokeWidth={1.75} />}
-              render={
-                <a href={directionsLink(coordinates)} target="_blank" rel="noopener noreferrer" />
-              }
-            >
-              Petunjuk arah
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <UmkmLinks umkm={umkm} />
+        <Button variant="outline" className="flex-1" render={<Link href={`/umkm/${umkm.slug}`} />}>
+          Lihat selengkapnya
+        </Button>
+      </div>
     </div>
   );
 }

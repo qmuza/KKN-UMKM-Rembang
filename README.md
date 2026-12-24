@@ -8,6 +8,7 @@ Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memf
 
 - Halaman publik katalog UMKM + peta Leaflet/OpenStreetMap terintegrasi.
 - Pencarian, filter kategori, detail usaha, tautan WhatsApp, dan navigasi Google Maps.
+- Halaman setiap usaha di `/umkm/<slug>`, dengan pratinjau saat tautannya dibagikan.
 - Dashboard admin dengan autentikasi Supabase.
 - CRUD data UMKM: tambah, edit, hapus, dan status tayang/draft.
 - Row Level Security: publik hanya bisa membaca data yang tayang.
@@ -141,7 +142,7 @@ Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigura
 | -------------------------- | ---------------- | ------------------------ |
 | `id`                       | uuid             | Primary key              |
 | `nama`                     | text             | Nama usaha               |
-| `slug`                     | text             | Identifier unik          |
+| `slug`                     | text             | Alamat halaman usaha     |
 | `kategori`                 | text             | Kategori usaha           |
 | `deskripsi`                | text             | Deskripsi singkat        |
 | `alamat`                   | text             | Alamat usaha             |
@@ -163,7 +164,6 @@ Tidak perlu konfigurasi tambahan untuk peta karena memakai OpenStreetMap.
 
 ## Catatan pengembangan lanjutan
 
-- Detail usaha masih berupa panel di halaman yang sama. Jika perlu halaman terpisah, buat route `umkm/[slug]`.
 - Untuk wilayah dengan banyak UMKM, pertimbangkan marker clustering dan pencarian berbasis radius.
 - Halaman publik memakai `force-dynamic` agar perubahan admin langsung tampil. Untuk trafik tinggi, pertimbangkan caching dan revalidasi.
 - Pastikan data kontak, foto, dan lokasi usaha dipublikasikan setelah memperoleh persetujuan pemilik usaha.

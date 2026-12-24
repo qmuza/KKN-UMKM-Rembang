@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   keywords: siteConfig.keywords,
+  openGraph: siteConfig.openGraph,
 };
 
 export const viewport: Viewport = {

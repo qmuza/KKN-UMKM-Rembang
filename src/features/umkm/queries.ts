@@ -1,6 +1,11 @@
 import "server-only";
+import type { Metadata, ResolvingMetadata } from "next";
+import { cache } from "react";
+
+import { siteConfig } from "@/config/site";
 import { requireAdmin } from "@/features/auth/queries";
 import { demoUmkm } from "@/features/umkm/lib/demo-data";
+import { getPhotoPreviewUrl } from "@/features/umkm/lib/photo";
 import { umkmIdInput } from "@/features/umkm/schema";
 import type { Umkm } from "@/features/umkm/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -24,6 +29,39 @@ export async function getCatalog(): Promise<Catalog> {
   }
 
   return { data, status: "ready" };
+}
+
+/** Finds a published business. Its page and metadata share one read. */
+export const getUmkmBySlug = cache(async (slug: string) => {
+  if (!isSupabaseConfigured()) return demoUmkm.find((item) => item.slug === slug) ?? null;
+
+  const { data, error } = await getPublicClient()
+    .from("umkm")
+    .select("*")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error) throw new Error(`Failed to load the page of ${slug}`, { cause: error });
+
+  return data;
+});
+
+/** Describes a business to search engines and link previews. */
+export async function getUmkmMetadata(slug: string, parent: ResolvingMetadata): Promise<Metadata> {
+  const umkm = await getUmkmBySlug(slug);
+  if (!umkm) return {};
+
+  const description = umkm.deskripsi ?? `${umkm.kategori} di ${siteConfig.villageFullName}`;
+  const images = umkm.foto_path
+    ? [{ url: getPhotoPreviewUrl(umkm.foto_path), alt: `Foto ${umkm.nama}` }]
+    : (await parent).openGraph?.images;
+
+  return {
+    title: umkm.nama,
+    description,
+    openGraph: { ...siteConfig.openGraph, title: umkm.nama, description, images },
+  };
 }
 
 export async function getAdminUmkm() {

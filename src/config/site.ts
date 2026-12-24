@@ -46,5 +46,10 @@ export const siteConfig = {
   mapCenter,
   // Without a configured center, show the whole country instead of open sea.
   mapZoom: hasMapCenter ? 17 : 5,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: `Katalog Digital UMKM ${villageFullName}`,
+  } as const,
   copyright: `Pemerintah ${villageFullName}`,
 };

@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import type { z } from "zod";
 
+import { toast } from "@/components/ui/toast";
 import type { umkmInput } from "@/features/umkm/schema";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
@@ -23,8 +24,14 @@ export function useSaveUmkm(id: string | undefined) {
   const update = useMutation(rpc.umkm.updateUmkm.mutationOptions({ onSuccess }));
 
   function save(values: z.infer<typeof umkmInput>) {
-    if (id) update.mutate({ id, values });
-    else creation.mutate(values);
+    const { nama, is_published } = values;
+
+    if (id) {
+      update.mutate({ id, values }, { onSuccess: () => toast.success(`${nama} diperbarui`) });
+    } else {
+      const result = is_published ? "ditambahkan ke katalog" : "disimpan sebagai draft";
+      creation.mutate(values, { onSuccess: () => toast.success(`${nama} ${result}`) });
+    }
   }
 
   return {
@@ -32,6 +39,8 @@ export function useSaveUmkm(id: string | undefined) {
     saving: creation.isPending || update.isPending || leaving,
     error:
       getErrorMessage(creation.error, {}) ??
-      getErrorMessage(update.error, { NOT_FOUND: "UMKM ini sudah tidak ada." }),
+      getErrorMessage(update.error, {
+        NOT_FOUND: "UMKM ini sudah dihapus. Kembali ke daftar UMKM.",
+      }),
   };
 }

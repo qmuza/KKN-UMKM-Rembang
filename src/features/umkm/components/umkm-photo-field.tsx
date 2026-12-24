@@ -25,7 +25,14 @@ type UmkmPhotoFieldProps = {
 
 function getUploadErrorMessage(error: Error | null | undefined) {
   if (!error) return undefined;
-  return isDefinedError(error) ? getErrorMessage(error, {}) : "Foto gagal diunggah. Coba lagi.";
+  return isDefinedError(error)
+    ? getErrorMessage(error, {})
+    : "Foto gagal diunggah. Periksa koneksi lalu coba lagi.";
+}
+
+/** The upload runs on save, when this field may be off screen. */
+function scrollToError(node: HTMLDivElement | null) {
+  node?.scrollIntoView({ block: "center" });
 }
 
 export function UmkmPhotoField({
@@ -46,13 +53,13 @@ export function UmkmPhotoField({
     select: (mutation) => mutation.state.error,
   }).at(-1);
 
-  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0];
     // Cleared so that choosing the same file again still fires a change.
     event.target.value = "";
     if (!chosen) return;
 
-    const error = getPhotoFileError(chosen);
+    const error = await getPhotoFileError(chosen);
     setFileError(error);
     if (!error) onChoose(chosen);
   }
@@ -117,12 +124,14 @@ export function UmkmPhotoField({
                 icon={<HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={1.75} />}
                 onClick={handleRemove}
               >
-                Hapus
+                Hapus foto
               </Button>
             )}
           </div>
-          <FieldDescription>JPG, PNG, WebP, atau AVIF, maksimal 5 MB.</FieldDescription>
-          <FieldError>{fileError ?? getUploadErrorMessage(uploadError)}</FieldError>
+          <FieldDescription>JPG, PNG, WebP, atau AVIF.</FieldDescription>
+          <FieldError ref={scrollToError}>
+            {fileError ?? getUploadErrorMessage(uploadError)}
+          </FieldError>
         </div>
       </div>
     </Field>

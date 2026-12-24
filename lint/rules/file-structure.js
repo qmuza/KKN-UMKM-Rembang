@@ -4,7 +4,7 @@ const kebab = "[a-z0-9]+(?:-[a-z0-9]+)*";
 
 const allowedPaths = [
   // Next.js route files. Folders may be dynamic, grouped or parallel segments.
-  /^app\/(?:[^/]+\/)*(?:page|layout|template|loading|error|global-error|not-found|default)\.tsx$/,
+  /^app\/(?:[^/]+\/)*(?:page|layout|template|loading|error|global-error|not-found|default|opengraph-image)\.tsx$/,
   /^app\/(?:[^/]+\/)*route\.ts$/,
   /^proxy\.ts$/,
   new RegExp(`^features/${kebab}/(?:procedures|queries|schema|types)\\.ts$`),

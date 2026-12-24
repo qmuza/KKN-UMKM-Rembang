@@ -124,6 +124,11 @@ rules = { "import/no-default-export" = "off" }
 files = ["src/config/**", "src/lib/supabase/config.ts"]
 rules = { "node/no-process-env" = "off" }
 
+# Preview images are drawn without the stylesheet.
+[[lint.overrides]]
+files = ["src/app/**/opengraph-image.tsx"]
+rules = { "shadcn/no-inline-styles" = "off" }
+
 # shadcn primitives define the design system and stay close to upstream, so updates still apply.
 [[lint.overrides]]
 files = ["src/components/ui/**"]

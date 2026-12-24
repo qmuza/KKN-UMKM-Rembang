@@ -8,10 +8,12 @@ import type { Umkm } from "@/features/umkm/types";
 type UmkmPhotoProps = {
   umkm: Umkm;
   sizes: string;
+  /** Pass "eager" for the main photo of a page. */
+  loading?: "eager" | "lazy";
 };
 
 /** Fills its parent, which sets the size and must be positioned. */
-export function UmkmPhoto({ umkm, sizes }: UmkmPhotoProps) {
+export function UmkmPhoto({ umkm, sizes, loading }: UmkmPhotoProps) {
   if (!umkm.foto_path) {
     return (
       <div className="flex h-full items-center justify-center bg-elevated bg-dots text-muted-foreground">
@@ -31,6 +33,7 @@ export function UmkmPhoto({ umkm, sizes }: UmkmPhotoProps) {
       alt={`Foto ${umkm.nama}`}
       fill
       sizes={sizes}
+      loading={loading}
       className="object-cover"
     />
   );

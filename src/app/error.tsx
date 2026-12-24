@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 
-export default function AdminError({ retry }: { retry: () => void }) {
+export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <main className="flex min-h-dvh bg-canvas bg-dots">
       <Empty>

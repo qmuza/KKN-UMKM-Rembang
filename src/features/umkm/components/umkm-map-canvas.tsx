@@ -13,7 +13,8 @@ import type { Umkm } from "@/features/umkm/types";
 type UmkmMapCanvasProps = {
   umkm: Umkm[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  /** Omit where there is nothing to choose between. */
+  onSelect?: (id: string) => void;
 };
 
 type MapBoundsProps = { south: number; west: number; north: number; east: number };
@@ -52,7 +53,7 @@ export function UmkmMapCanvas({ umkm, selectedId, onSelect }: UmkmMapCanvasProps
           name={item.nama}
           position={position}
           isActive={item.id === selectedId}
-          onSelect={() => onSelect(item.id)}
+          onSelect={() => onSelect?.(item.id)}
         />
       ))}
 
