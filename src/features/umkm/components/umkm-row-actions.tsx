@@ -26,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
 
@@ -40,11 +41,13 @@ export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
   const router = useRouter();
   const deletion = useMutation(
     rpc.umkm.deleteUmkm.mutationOptions({
-      onSuccess: () =>
+      onSuccess: () => {
+        toast.success(`${nama} dihapus`);
         startRefresh(() => {
           router.refresh();
           setConfirmOpen(false);
-        }),
+        });
+      },
     }),
   );
 
@@ -98,7 +101,7 @@ export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
               loading={deletion.isPending || refreshing}
               onClick={() => deletion.mutate({ id })}
             >
-              Hapus
+              Hapus UMKM
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

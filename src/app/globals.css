@@ -412,6 +412,11 @@
   cursor: crosshair;
 }
 
+/* Without this, a touch that starts on the marker scrolls the page instead of dragging it. */
+.leaflet-container .leaflet-marker-draggable {
+  touch-action: none;
+}
+
 /* Quiet tiles, so the markers are the only color on the map. */
 .leaflet-tile-pane {
   filter: var(--map-filter);

@@ -1,3 +1,4 @@
+import { matchCategory } from "@/features/umkm/lib/categories";
 import { photoBucket, photoExtensions } from "@/features/umkm/lib/photo";
 import { slugify } from "@/features/umkm/lib/slug";
 import { umkmIdInput, umkmInput, umkmPhotoInput } from "@/features/umkm/schema";
@@ -11,11 +12,24 @@ async function removePhoto(db: SessionClient, path: string | null) {
   if (error) console.error(`Failed to delete the photo ${path}`, error);
 }
 
+/** The categories in use, except by the record being edited, so its own spelling can change. */
+async function getCategories(db: SessionClient, exceptId?: string) {
+  const { data, error } = await db.from("umkm").select("id, kategori").order("created_at");
+  if (error) throw error;
+
+  return data.filter(({ id }) => id !== exceptId).map(({ kategori }) => kategori);
+}
+
+export const listUmkmCategories = adminProcedure.handler(async ({ context }) => [
+  ...new Set(await getCategories(context.db)),
+]);
+
 export const createUmkm = adminProcedure.input(umkmInput).handler(async ({ input, context }) => {
+  const kategori = matchCategory(input.kategori, await getCategories(context.db));
   const slug = `${slugify(input.nama) || "umkm"}-${crypto.randomUUID().slice(0, 6)}`;
   const { data, error } = await context.db
     .from("umkm")
-    .insert({ ...input, slug })
+    .insert({ ...input, kategori, slug })
     .select("id")
     .single();
 
@@ -37,10 +51,13 @@ export const updateUmkm = adminProcedure
     if (readError) throw readError;
     if (!previous) throw errors.NOT_FOUND();
 
+    const categories = await getCategories(context.db, input.id);
+    const kategori = matchCategory(input.values.kategori, categories);
+
     // Supabase reports no error when nothing matches, so the returned row proves the write.
     const { data, error } = await context.db
       .from("umkm")
-      .update(input.values)
+      .update({ ...input.values, kategori })
       .eq("id", input.id)
       .select("id")
       .maybeSingle();

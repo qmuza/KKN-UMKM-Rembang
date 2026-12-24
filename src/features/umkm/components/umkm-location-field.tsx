@@ -30,7 +30,7 @@ export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocation
 
   function handleUseMyLocation() {
     if (!("geolocation" in navigator)) {
-      setGeoError("Browser ini tidak mendukung deteksi lokasi.");
+      setGeoError("Browser ini tidak mendukung deteksi lokasi. Tandai titik di peta.");
       return;
     }
 
@@ -42,7 +42,9 @@ export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocation
         setLocating(false);
       },
       () => {
-        setGeoError("Izin lokasi ditolak atau perangkat tidak dapat menemukan posisi.");
+        setGeoError(
+          "Lokasi tidak ditemukan. Izinkan akses lokasi di browser atau tandai titik di peta.",
+        );
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000 },
@@ -53,31 +55,16 @@ export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocation
     <Card>
       <CardHeader>
         <CardTitle>Lokasi (opsional)</CardTitle>
-        <div className="flex items-center gap-1">
-          {value && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setValue("");
-                setGeoError(null);
-              }}
-            >
-              Hapus titik
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            loading={locating}
-            icon={<HugeiconsIcon icon={Gps01Icon} aria-hidden="true" strokeWidth={1.75} />}
-            onClick={handleUseMyLocation}
-          >
-            Lokasi saya
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          loading={locating}
+          icon={<HugeiconsIcon icon={Gps01Icon} aria-hidden="true" strokeWidth={1.75} />}
+          onClick={handleUseMyLocation}
+        >
+          Lokasi saya
+        </Button>
       </CardHeader>
       <CardContent>
         <div className="space-y-5">
@@ -98,15 +85,29 @@ export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocation
 
           <Field>
             <FieldLabel htmlFor="koordinat">Koordinat</FieldLabel>
-            <Input
-              id="koordinat"
-              name="koordinat"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              aria-invalid={Boolean(error)}
-              autoComplete="off"
-              placeholder="-6.740500, 111.414200"
-            />
+            <div className="flex gap-2">
+              <Input
+                id="koordinat"
+                name="koordinat"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                aria-invalid={Boolean(error)}
+                autoComplete="off"
+                placeholder="-6.740500, 111.414200"
+              />
+              {value && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setValue("");
+                    setGeoError(null);
+                  }}
+                >
+                  Hapus titik
+                </Button>
+              )}
+            </div>
             <FieldError>{error}</FieldError>
           </Field>
         </div>

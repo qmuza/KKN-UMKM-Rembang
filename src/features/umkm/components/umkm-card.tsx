@@ -1,5 +1,5 @@
-import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { cn } from "cn";
+import Link from "next/link";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Typography } from "@/components/ui/typography";
@@ -30,14 +30,20 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
       </div>
       {umkm ? (
         <div className="min-w-0">
-          <Typography variant="h3" clamp={1}>
-            <ButtonPrimitive
-              aria-pressed={isActive}
-              onClick={() => onSelect(umkm.id)}
-              className="text-left outline-none after:absolute after:inset-0"
+          <Typography variant="h3" clamp={2}>
+            {/* A click selects the business on the map. The link is for search engines and new tabs. */}
+            <Link
+              href={`/umkm/${umkm.slug}`}
+              prefetch={false}
+              aria-current={isActive}
+              onNavigate={(event) => {
+                event.preventDefault();
+                onSelect(umkm.id);
+              }}
+              className="outline-none after:absolute after:inset-0"
             >
               {umkm.nama}
-            </ButtonPrimitive>
+            </Link>
           </Typography>
           <Typography variant="caption" clamp="truncate" className="mt-0.5">
             {[umkm.kategori, umkm.alamat].filter(Boolean).join(" · ")}

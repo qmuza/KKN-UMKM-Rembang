@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { getPhotoUrl, isPhotoType } from "@/features/umkm/lib/photo";
+import { getPhotoUrl, isPhotoType, shrinkPhoto } from "@/features/umkm/lib/photo";
 import { rpc } from "@/rpc/client";
 
 /** Finds photo uploads in the mutation cache. Each upload's variables are the file it sends. */
@@ -9,14 +9,15 @@ export const photoUploadKey = ["umkm", "photoUpload"];
 
 type Photo = { path: string | null; previewUrl: string | null; file: File | null };
 
-/** Sends the file to Storage and returns the path it was stored under. */
+/** Sends the photo to Storage and returns the path it was stored under. */
 async function uploadPhoto(file: File) {
-  if (!isPhotoType(file.type)) throw new Error(`Unsupported photo type ${file.type}`);
+  const photo = await shrinkPhoto(file);
+  if (!isPhotoType(photo.type)) throw new Error(`Unsupported photo type ${photo.type}`);
 
-  const { path, uploadUrl } = await rpc.umkm.createUmkmPhoto.call({ type: file.type });
+  const { path, uploadUrl } = await rpc.umkm.createUmkmPhoto.call({ type: photo.type });
   const body = new FormData();
   body.set("cacheControl", "31536000");
-  body.set("", file);
+  body.set("", photo);
 
   const response = await fetch(uploadUrl, { method: "PUT", body });
   if (!response.ok) throw new Error(`Storage rejected the photo with status ${response.status}`);
