@@ -2,9 +2,12 @@
 
 import { Delete02Icon, Edit02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { FormError } from "@/components/form-error";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,8 +26,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { deleteUmkmAction } from "@/features/umkm/actions";
+import { rpc } from "@/rpc/client";
+import { getErrorMessage } from "@/rpc/error-message";
 
 type UmkmRowActionsProps = {
   id: string;
@@ -33,7 +36,22 @@ type UmkmRowActionsProps = {
 
 export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deleting, startDelete] = useTransition();
+  const [refreshing, startRefresh] = useTransition();
+  const router = useRouter();
+  const deletion = useMutation(
+    rpc.umkm.deleteUmkm.mutationOptions({
+      onSuccess: () =>
+        startRefresh(() => {
+          router.refresh();
+          setConfirmOpen(false);
+        }),
+    }),
+  );
+
+  function openConfirm() {
+    deletion.reset();
+    setConfirmOpen(true);
+  }
 
   return (
     <>
@@ -49,7 +67,7 @@ export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
             <span>Edit</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
+          <DropdownMenuItem variant="destructive" onClick={openConfirm}>
             <HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={1.75} />
             <span>Hapus</span>
           </DropdownMenuItem>
@@ -64,15 +82,25 @@ export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
               Data usaha ini dihapus permanen dan tidak dapat dikembalikan.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <form action={(formData) => startDelete(() => deleteUmkmAction(formData))}>
-            <Input type="hidden" name="id" value={id} />
-            <AlertDialogFooter>
-              <AlertDialogCancel>Batal</AlertDialogCancel>
-              <AlertDialogAction type="submit" variant="destructive" loading={deleting}>
-                Hapus
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </form>
+          {deletion.error && (
+            <div className="px-5 pb-5">
+              <FormError
+                message={getErrorMessage(deletion.error, {
+                  NOT_FOUND: "UMKM ini sudah tidak ada. Muat ulang halaman.",
+                })}
+              />
+            </div>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              loading={deletion.isPending || refreshing}
+              onClick={() => deletion.mutate({ id })}
+            >
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>

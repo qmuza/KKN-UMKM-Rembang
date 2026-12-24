@@ -33,7 +33,7 @@ export type Database = {
           deskripsi: string | null;
           alamat: string | null;
           kontak: string | null;
-          foto_url: string | null;
+          foto_path: string | null;
           latitude: number | null;
           longitude: number | null;
           is_published: boolean;
@@ -48,7 +48,7 @@ export type Database = {
           deskripsi?: string | null;
           alamat?: string | null;
           kontak?: string | null;
-          foto_url?: string | null;
+          foto_path?: string | null;
           latitude?: number | null;
           longitude?: number | null;
           is_published?: boolean;
@@ -63,7 +63,7 @@ export type Database = {
           deskripsi?: string | null;
           alamat?: string | null;
           kontak?: string | null;
-          foto_url?: string | null;
+          foto_path?: string | null;
           latitude?: number | null;
           longitude?: number | null;
           is_published?: boolean;

@@ -18,6 +18,9 @@ const locationParts = [
   ...(regency ? [`Kabupaten ${regency}`] : []),
 ];
 
+const hasMapCenter = Boolean(
+  process.env.NEXT_PUBLIC_MAP_CENTER_LAT?.trim() && process.env.NEXT_PUBLIC_MAP_CENTER_LNG?.trim(),
+);
 const mapCenter: [number, number] = [
   coordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LAT, -2.5489, 90),
   coordinate(process.env.NEXT_PUBLIC_MAP_CENTER_LNG, 118.0149, 180),
@@ -41,5 +44,7 @@ export const siteConfig = {
     programName,
   ],
   mapCenter,
+  // Without a configured center, show the whole country instead of open sea.
+  mapZoom: hasMapCenter ? 17 : 5,
   copyright: `Pemerintah ${villageFullName}`,
 };

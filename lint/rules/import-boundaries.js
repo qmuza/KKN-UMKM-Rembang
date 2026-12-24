@@ -6,19 +6,38 @@ const layers = [
     files: /^(?:app\/|proxy\.ts$)/,
     imports: [
       /^app\/globals\.css$/,
-      /^features\/[^/]+\/(?:components\/|actions$|queries$)/,
+      /^features\/[^/]+\/(?:components\/|queries$)/,
+      /^rpc\/router$/,
       /^components\//,
       /^config\//,
       /^lib\//,
     ],
-    hint: "Routes compose features. Import a feature's components, actions or queries, never its lib.",
+    hint: "Routes compose features. Import a feature's components or queries, never its lib.",
   },
   {
     name: "features",
     files: /^features\//,
     // Every feature may ask who is signed in. Its own folder is allowed below.
-    imports: [/^features\/auth\/queries$/, /^components\//, /^config\//, /^lib\//],
+    imports: [
+      /^features\/auth\/queries$/,
+      /^rpc\/(?:base|client|error-message)$/,
+      /^components\//,
+      /^config\//,
+      /^lib\//,
+    ],
     hint: "Features do not import each other. Pass data in from the route, or move shared code to components/ or lib/.",
+  },
+  {
+    name: "rpc",
+    files: /^rpc\//,
+    imports: [
+      /^features\/[^/]+\/procedures$/,
+      /^features\/auth\/queries$/,
+      /^rpc\//,
+      /^config\//,
+      /^lib\//,
+    ],
+    hint: "rpc only wires up each feature's procedures.",
   },
   {
     name: "components/ui",
@@ -47,7 +66,8 @@ const layers = [
 ];
 
 const databaseClient = /^(?:lib\/supabase\/(?:public|server)$|@supabase\/)/;
-const databaseFiles = /^(?:lib\/supabase\/|proxy\.ts$|features\/[^/]+\/(?:actions|queries)\.ts$)/;
+const databaseFiles =
+  /^(?:lib\/supabase\/|proxy\.ts$|rpc\/base\.ts$|features\/[^/]+\/queries\.ts$)/;
 
 export default {
   meta: {
@@ -58,7 +78,7 @@ export default {
         'Import "{{source}}" through the "@/" alias, so moving a file never breaks its imports.',
       boundary: '{{layer}} cannot import "@/{{target}}". {{hint}}',
       database:
-        '"{{source}}" talks to the database. Only actions.ts, queries.ts, proxy.ts and lib/supabase may import it.',
+        '"{{source}}" talks to the database. Only queries.ts, rpc/base.ts, proxy.ts and lib/supabase may import it. Procedures use context.db.',
     },
   },
   create(context) {

@@ -7,6 +7,7 @@ import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import { siteConfig } from "@/config/site";
 import { getCoordinates } from "@/features/umkm/lib/location";
 import type { Umkm } from "@/features/umkm/types";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type UmkmMapCanvasProps = {
   umkm: Umkm[];
@@ -23,8 +24,30 @@ function MapFocus({ latitude, longitude }: { latitude: number; longitude: number
   const map = useMap();
 
   useEffect(() => {
-    map.flyTo([latitude, longitude], Math.max(map.getZoom(), villageZoom), { duration: 0.8 });
+    map.flyTo([latitude, longitude], Math.max(map.getZoom(), villageZoom), {
+      animate: !prefersReducedMotion(),
+      duration: 0.8,
+    });
   }, [map, latitude, longitude]);
+
+  return null;
+}
+
+type MapBoundsProps = { south: number; west: number; north: number; east: number };
+
+/** Shows every marker, on load and after each search. */
+function MapBounds({ south, west, north, east }: MapBoundsProps) {
+  const map = useMap();
+
+  useEffect(() => {
+    map.fitBounds(
+      [
+        [south, west],
+        [north, east],
+      ],
+      { padding: [48, 48], maxZoom: villageZoom, animate: false },
+    );
+  }, [map, south, west, north, east]);
 
   return null;
 }
@@ -34,12 +57,14 @@ export function UmkmMapCanvas({ umkm, selectedId, onSelect }: UmkmMapCanvasProps
     const position = getCoordinates(item);
     return position ? [{ item, position }] : [];
   });
+  const latitudes = markers.map(({ position }) => position[0]);
+  const longitudes = markers.map(({ position }) => position[1]);
   const selected = markers.find(({ item }) => item.id === selectedId);
 
   return (
     <MapContainer
       center={siteConfig.mapCenter}
-      zoom={villageZoom}
+      zoom={siteConfig.mapZoom}
       scrollWheelZoom
       className="h-full w-full"
     >
@@ -63,6 +88,14 @@ export function UmkmMapCanvas({ umkm, selectedId, onSelect }: UmkmMapCanvasProps
         </Marker>
       ))}
 
+      {markers.length > 0 && (
+        <MapBounds
+          south={Math.min(...latitudes)}
+          west={Math.min(...longitudes)}
+          north={Math.max(...latitudes)}
+          east={Math.max(...longitudes)}
+        />
+      )}
       {selected && <MapFocus latitude={selected.position[0]} longitude={selected.position[1]} />}
     </MapContainer>
   );

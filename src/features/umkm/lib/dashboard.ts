@@ -7,7 +7,7 @@ export type AdminView = "all" | "incomplete" | "draft";
 
 export function getMissingFields(umkm: Umkm): MissingField[] {
   const missing: MissingField[] = [];
-  if (!umkm.foto_url) missing.push("foto");
+  if (!umkm.foto_path) missing.push("foto");
   if (!whatsappLink(umkm.kontak)) missing.push("kontak");
   if (!getCoordinates(umkm)) missing.push("koordinat");
   return missing;

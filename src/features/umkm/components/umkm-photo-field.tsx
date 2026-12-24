@@ -3,62 +3,42 @@
 import { Delete02Icon, ImageUploadIcon, Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { uploadUmkmPhotoAction } from "@/features/umkm/actions";
-import { isSupportedImageUrl } from "@/features/umkm/lib/form-data";
+import { photoExtensions } from "@/features/umkm/lib/photo";
 
 type UmkmPhotoFieldProps = {
-  defaultUrl: string;
+  previewUrl: string | null;
   error?: string;
+  onChoose: (file: File) => void;
+  onRemove: () => void;
 };
 
-export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
-  const [url, setUrl] = useState(defaultUrl);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+export function UmkmPhotoField({ previewUrl, error, onChoose, onRemove }: UmkmPhotoFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const canPreview = Boolean(url && isSupportedImageUrl(url));
-  const displayError = uploadError ?? error;
-
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) return;
-
-    setUploadError(null);
-    setUploading(true);
-    try {
-      const data = new FormData();
-      data.set("file", file);
-      const result = await uploadUmkmPhotoAction(data);
-      if (result.url !== undefined) {
-        setUrl(result.url);
-      } else {
-        setUploadError(result.error);
-      }
-    } catch {
-      setUploadError("Gagal mengunggah foto. Coba lagi.");
-    } finally {
-      setUploading(false);
-      event.target.value = "";
-    }
+    // Cleared so that choosing the same file again still fires a change.
+    event.target.value = "";
+    if (file) onChoose(file);
   }
 
   return (
     <Field className="sm:col-span-2">
-      <FieldLabel htmlFor="foto_url">Foto produk (opsional)</FieldLabel>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-44">
-          {canPreview ? (
+      <FieldLabel htmlFor="foto">Foto produk (opsional)</FieldLabel>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative aspect-3/2 w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:w-48">
+          {previewUrl ? (
             <Image
-              src={url}
+              src={previewUrl}
               alt="Pratinjau foto produk"
               fill
-              sizes="176px"
+              sizes="(max-width: 640px) 100vw, 192px"
+              unoptimized={previewUrl.startsWith("blob:")}
               className="object-cover"
             />
           ) : (
@@ -77,8 +57,9 @@ export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Input
               ref={fileInputRef}
+              id="foto"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
+              accept={Object.keys(photoExtensions).join(",")}
               className="hidden"
               onChange={handleFileChange}
             />
@@ -86,42 +67,25 @@ export function UmkmPhotoField({ defaultUrl, error }: UmkmPhotoFieldProps) {
               type="button"
               variant="outline"
               size="sm"
-              loading={uploading}
               icon={<HugeiconsIcon icon={ImageUploadIcon} aria-hidden="true" strokeWidth={1.75} />}
               onClick={() => fileInputRef.current?.click()}
             >
-              {url ? "Ganti foto" : "Unggah foto"}
+              {previewUrl ? "Ganti foto" : "Pilih foto"}
             </Button>
-            {url && (
+            {previewUrl && (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 icon={<HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={1.75} />}
-                onClick={() => {
-                  setUrl("");
-                  setUploadError(null);
-                }}
+                onClick={onRemove}
               >
                 Hapus
               </Button>
             )}
           </div>
-
-          <Input
-            id="foto_url"
-            name="foto_url"
-            type="url"
-            value={url}
-            onChange={(event) => {
-              setUrl(event.target.value);
-              setUploadError(null);
-            }}
-            aria-invalid={Boolean(displayError)}
-            placeholder="Atau tempel tautan foto"
-          />
           <FieldDescription>JPG, PNG, WebP, atau AVIF, maksimal 5 MB.</FieldDescription>
-          <FieldError>{displayError}</FieldError>
+          <FieldError>{error}</FieldError>
         </div>
       </div>
     </Field>

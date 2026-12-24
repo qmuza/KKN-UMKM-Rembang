@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/page-header";
 import { UmkmForm } from "@/features/umkm/components/umkm-form";
-import { getUmkmById } from "@/features/umkm/queries";
+import { getUmkmByID } from "@/features/umkm/queries";
 
 export const metadata: Metadata = {
   title: "Edit UMKM",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function EditUmkmPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const umkm = await getUmkmById(id);
+  const umkm = await getUmkmByID(id);
 
   if (!umkm) notFound();
 

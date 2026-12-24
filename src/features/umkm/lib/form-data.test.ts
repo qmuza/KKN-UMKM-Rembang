@@ -28,7 +28,7 @@ describe("parseUmkmForm", () => {
       deskripsi: null,
       alamat: null,
       kontak: null,
-      foto_url: null,
+      foto_path: null,
       latitude: -6.7405,
       longitude: 111.4142,
       is_published: true,
@@ -46,21 +46,14 @@ describe("parseUmkmForm", () => {
     [{ latitude: "abc", longitude: "0" }, "latitude"],
     [{ latitude: "-6.74" }, "latitude"],
     [{ longitude: "111.41" }, "latitude"],
-    [{ foto_url: "https://example.com/photo.jpg" }, "foto_url"],
-    [{ foto_url: "http://images.unsplash.com/photo-1" }, "foto_url"],
+    [{ foto_path: "https://example.com/photo.jpg" }, "foto_path"],
+    [{ foto_path: "../other/photo.jpg" }, "foto_path"],
   ])("rejects invalid field %j", (fields, field) => {
     expect(Object.keys(parseUmkmForm(form(fields)).fieldErrors ?? {})).toEqual([field]);
   });
 
-  test("accepts Supabase and Unsplash HTTPS photo URLs", () => {
-    const supabaseResult = parseUmkmForm(
-      form({ foto_url: "https://demo.supabase.co/storage/v1/object/public/umkm-images/a.jpg" }),
-    );
-    const unsplashResult = parseUmkmForm(
-      form({ foto_url: "https://images.unsplash.com/photo-123" }),
-    );
-
-    expect(supabaseResult.fieldErrors).toBeUndefined();
-    expect(unsplashResult.fieldErrors).toBeUndefined();
+  test("accepts the path of an uploaded photo", () => {
+    const foto_path = "umkm/3f0e8f0a-6d0f-4a53-9d5c-0c6c5a1b2c3d.jpg";
+    expect(parseUmkmForm(form({ foto_path })).values?.foto_path).toBe(foto_path);
   });
 });

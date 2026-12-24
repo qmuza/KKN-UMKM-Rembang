@@ -22,12 +22,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Admin screens:** Start with `PageHeader` (`parent` makes it a breadcrumb), put filters in the search bar with `SearchInput` + `FilterMenu`, list records in `DataTable` without a card around it, and group form fields in `Card`.
 - **Primitives:** Add new shadcn primitives with `bunx shadcn add <name>`. Use primitives from `@/components/ui/*` instead of raw HTML controls (`button`, `input`, `textarea`, `select`, `label`, `table`, `dialog`, `img`, `h1`–`h4`, `p`). Use `<Typography>` from `@/components/ui/typography` for all headings and paragraphs. For async/pending buttons, always pass `loading={pending}` (and optional `icon` / `iconPosition`) to `<Button>` instead of manual `disabled={pending}`, inline spinners, or loading-text swaps.
 - **Structure & boundaries:** Enforced by `bunfig.toml`, `@shadcn/lint`, and `./lint/plugin.js` (`inlineConfig = false` — disable comments are ignored):
-  - `src/app/**`: Next.js routes only (`page.tsx`, `layout.tsx`, `route.ts`, etc.). Compose features via their `components/`, `actions.ts`, or `queries.ts` (never `lib/`).
-  - `src/features/<name>/{actions,queries,types}.ts`, `components/<kebab>.tsx`, `lib/<kebab>.ts`. Features do not import each other (except `@/features/auth/queries`).
+  - `src/app/**`: Next.js routes only (`page.tsx`, `layout.tsx`, `route.ts`, etc.). Compose features via their `components/` or `queries.ts` (never `lib/`). `app/rpc` serves the RPC router.
+  - `src/features/<name>/{procedures,queries,schema,types}.ts`, `components/<kebab>.tsx`, `lib/<kebab>.ts`. Features do not import each other (except `@/features/auth/queries`).
+  - `src/rpc/`: oRPC setup. `base.ts` (`adminProcedure`, `publicProcedure`, shared errors), `router.ts`, `client.ts`, `error-message.ts`.
   - `src/components/<kebab>.tsx`: shared UI (no feature imports); `src/components/ui/<kebab>.tsx`: shadcn primitives.
   - Component files in `components/` export a single component matching the PascalCase filename.
-  - `actions.ts` starts with `"use server"` and exports `async function <verb><Noun>Action` starting with `await requireAdmin();` (outside `auth`). `queries.ts` imports `"server-only"`.
-  - Always import local files via `@/` (no relative imports). Database clients only in `actions.ts`, `queries.ts`, `proxy.ts`, and `lib/supabase/`.
+  - `queries.ts` imports `"server-only"`.
+  - Write mutations as oRPC v2 procedures in `procedures.ts`, never as server actions. Build them from `adminProcedure` (`auth` may use `publicProcedure`), name them `get<Resource>ByID`, `list<Resource>`, `create<Resource>`, `update<Resource>` or `delete<Resource>`, and register them under the same name in `src/rpc/router.ts`. Signing in and out is `createSession` and `deleteSession`. The handler is the service: extract a function only for a second caller or a multi-step workflow. Server components read through `queries.ts`.
+  - Declare expected failures with `.errors()`, using a standard code (`NOT_FOUND`, `CONFLICT`) when one fits. Throw anything unexpected as is; `base.ts` logs and masks it. Client copy goes through `getErrorMessage`. After an update or delete, check the returned row: Supabase reports no error when RLS or a missing record matches nothing.
+  - Always import local files via `@/` (no relative imports). Database clients only in `queries.ts`, `rpc/base.ts`, `proxy.ts`, and `lib/supabase/`.
 
 ## UI Craft & Copy
 

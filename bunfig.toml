@@ -108,8 +108,12 @@ files = ["src/features/*/components/*.tsx", "src/components/*.tsx"]
 rules = { "rembang/component-file" = "error" }
 
 [[lint.overrides]]
-files = ["src/features/*/actions.ts", "src/features/*/queries.ts"]
+files = ["src/features/*/queries.ts"]
 rules = { "rembang/server-module" = "error" }
+
+[[lint.overrides]]
+files = ["src/features/*/procedures.ts", "src/rpc/router.ts"]
+rules = { "rembang/procedure" = "error" }
 
 # Next.js, Bun plugins and tools look for a default export.
 [[lint.overrides]]

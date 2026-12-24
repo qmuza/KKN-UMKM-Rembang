@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { siteConfig } from "@/config/site";
 import { LoginForm } from "@/features/auth/components/login-form";
-import { getAdminProfile } from "@/features/auth/queries";
+import { getAdminStatus } from "@/features/auth/queries";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage() {
-  if (await getAdminProfile()) redirect("/admin");
+  if ((await getAdminStatus()) === "admin") redirect("/admin");
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-dots px-4 py-12">

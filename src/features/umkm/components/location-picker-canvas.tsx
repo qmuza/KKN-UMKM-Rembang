@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 
 import { siteConfig } from "@/config/site";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type LocationPickerCanvasProps = {
   position: [number, number] | null;
@@ -36,7 +37,10 @@ function MapCenterSync({ position }: { position: [number, number] | null }) {
 
   useEffect(() => {
     if (!position) return;
-    map.flyTo(position, Math.max(map.getZoom(), villageZoom), { duration: 0.5 });
+    map.flyTo(position, Math.max(map.getZoom(), villageZoom), {
+      animate: !prefersReducedMotion(),
+      duration: 0.5,
+    });
   }, [map, position]);
 
   return null;
@@ -48,7 +52,7 @@ export function LocationPickerCanvas({ position, onChange }: LocationPickerCanva
   return (
     <MapContainer
       center={position ?? siteConfig.mapCenter}
-      zoom={villageZoom}
+      zoom={position ? villageZoom : siteConfig.mapZoom}
       scrollWheelZoom
       className="h-full w-full cursor-crosshair"
     >
