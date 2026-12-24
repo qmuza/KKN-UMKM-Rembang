@@ -2,6 +2,7 @@ import { Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 
+import { getPhotoUrl } from "@/features/umkm/lib/photo";
 import type { Umkm } from "@/features/umkm/types";
 
 type UmkmPhotoProps = {
@@ -11,7 +12,7 @@ type UmkmPhotoProps = {
 
 /** Fills its parent, which sets the size and must be positioned. */
 export function UmkmPhoto({ umkm, sizes }: UmkmPhotoProps) {
-  if (!umkm.foto_url) {
+  if (!umkm.foto_path) {
     return (
       <div className="flex h-full items-center justify-center bg-muted text-muted-foreground">
         <HugeiconsIcon icon={Store01Icon} aria-hidden="true" className="size-1/4" strokeWidth={1} />
@@ -21,7 +22,7 @@ export function UmkmPhoto({ umkm, sizes }: UmkmPhotoProps) {
 
   return (
     <Image
-      src={umkm.foto_url}
+      src={getPhotoUrl(umkm.foto_path)}
       alt={`Foto ${umkm.nama}`}
       fill
       sizes={sizes}

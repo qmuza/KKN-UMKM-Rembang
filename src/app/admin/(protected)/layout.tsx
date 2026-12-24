@@ -1,13 +1,13 @@
 import { AdminShell } from "@/components/admin-shell";
 import { siteConfig } from "@/config/site";
-import { signOutAction } from "@/features/auth/actions";
+import { SignOutItem } from "@/features/auth/components/sign-out-item";
 import { requireAdmin } from "@/features/auth/queries";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
 
   return (
-    <AdminShell brandName={siteConfig.headerBrand} signOutAction={signOutAction}>
+    <AdminShell brandName={siteConfig.headerBrand} accountMenu={<SignOutItem />}>
       {children}
     </AdminShell>
   );

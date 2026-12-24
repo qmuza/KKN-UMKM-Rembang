@@ -1,20 +1,48 @@
 "use client";
 
-import { useActionState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 import { FormError } from "@/components/form-error";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { signInAction } from "@/features/auth/actions";
+import { getText } from "@/lib/form-data";
+import { rpc } from "@/rpc/client";
+import { getErrorMessage } from "@/rpc/error-message";
 
 export function LoginForm() {
-  const [state, formAction, pending] = useActionState(signInAction, {});
+  const router = useRouter();
+  const [leaving, startLeaving] = useTransition();
+  const signIn = useMutation(
+    rpc.auth.createSession.mutationOptions({
+      onSuccess: () =>
+        startLeaving(() => {
+          router.push("/admin");
+          router.refresh();
+        }),
+    }),
+  );
+  const error = getErrorMessage(signIn.error, {
+    INVALID_CREDENTIALS: "Email atau password salah.",
+    TOO_MANY_REQUESTS: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+  });
+
+  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const password = formData.get("password");
+    if (typeof password !== "string") return;
+
+    signIn.mutate({ email: getText(formData, "email"), password });
+  }
 
   return (
-    <form action={formAction}>
+    <form onSubmit={handleSubmit}>
       <FieldGroup>
-        <FormError message={state.error} />
+        <FormError message={error} />
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
           <Input
@@ -39,7 +67,7 @@ export function LoginForm() {
             required
           />
         </Field>
-        <Button type="submit" size="lg" loading={pending}>
+        <Button type="submit" size="lg" loading={signIn.isPending || leaving}>
           Masuk
         </Button>
       </FieldGroup>

@@ -18,6 +18,7 @@ Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memf
 
 - **Framework:** Next.js 16 (App Router, TypeScript, Tailwind CSS 4)
 - **Database & Auth:** Supabase (PostgreSQL)
+- **RPC:** oRPC v2 (beta), Zod, TanStack Query
 - **Peta:** Leaflet + React Leaflet + OpenStreetMap
 - **Deployment:** Vercel
 
@@ -68,14 +69,14 @@ Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deplo
 
 1. Buat project baru di [supabase.com](https://supabase.com).
 2. Salin `Project URL` dan publishable key (atau legacy `anon` key) ke `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
-3. Buka **SQL Editor**, tempel isi file `supabase/migrations/20261208000000_init_umkm.sql`, lalu jalankan.
+3. Buka **SQL Editor**, jalankan isi setiap file di `supabase/migrations` satu per satu, sesuai urutan nama file.
 
 Migrasi tersebut membuat:
 
 - tabel `profiles` dan trigger profil otomatis,
 - tabel `umkm` beserta index dan trigger `updated_at`,
 - kebijakan Row Level Security,
-- bucket Storage `umkm-images` untuk foto produk.
+- bucket Storage `umkm-images` untuk foto produk (JPG, PNG, WebP, atau AVIF, maksimal 5 MB).
 
 Jika memakai Supabase CLI:
 
@@ -122,7 +123,8 @@ src/
   features/
     auth/         # sesi admin, login, logout
     home/         # bagian halaman publik
-    umkm/         # queries.ts, actions.ts, types.ts, components/, lib/
+    umkm/         # procedures.ts, queries.ts, schema.ts, components/, lib/
+  rpc/            # setup oRPC, router, dan client
   components/     # komponen UI bersama dan primitif shadcn di components/ui/
   config/site.ts  # identitas desa dari environment variable
   lib/            # helper umum dan client Supabase
@@ -144,7 +146,7 @@ Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigura
 | `deskripsi`                | text             | Deskripsi singkat        |
 | `alamat`                   | text             | Alamat usaha             |
 | `kontak`                   | text             | Nomor WhatsApp/kontak    |
-| `foto_url`                 | text             | URL foto produk          |
+| `foto_path`                | text             | Path foto di Storage     |
 | `latitude`, `longitude`    | double precision | Koordinat peta           |
 | `is_published`             | boolean          | Tampil di katalog publik |
 | `created_at`, `updated_at` | timestamptz      | Audit waktu              |
@@ -161,7 +163,6 @@ Tidak perlu konfigurasi tambahan untuk peta karena memakai OpenStreetMap.
 
 ## Catatan pengembangan lanjutan
 
-- Form saat ini menerima **URL foto**. Agar perangkat desa bisa mengunggah langsung, tambahkan upload ke bucket `umkm-images` dari dashboard.
 - Detail usaha masih berupa panel di halaman yang sama. Jika perlu halaman terpisah, buat route `umkm/[slug]`.
 - Untuk wilayah dengan banyak UMKM, pertimbangkan marker clustering dan pencarian berbasis radius.
 - Halaman publik memakai `force-dynamic` agar perubahan admin langsung tampil. Untuk trafik tinggi, pertimbangkan caching dan revalidasi.

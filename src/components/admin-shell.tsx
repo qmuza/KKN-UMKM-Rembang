@@ -2,7 +2,6 @@
 
 import {
   ArrowUpRight01Icon,
-  Logout01Icon,
   Menu01Icon,
   SidebarLeftIcon,
   Store01Icon,
@@ -12,21 +11,20 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 type AdminShellProps = {
   brandName: string;
-  signOutAction: () => Promise<void>;
+  accountMenu: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -73,11 +71,10 @@ function SidebarNav({
   );
 }
 
-export function AdminShell({ brandName, signOutAction, children }: AdminShellProps) {
+export function AdminShell({ brandName, accountMenu, children }: AdminShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [signingOut, startSignOut] = useTransition();
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -176,16 +173,7 @@ export function AdminShell({ brandName, signOutAction, children }: AdminShellPro
               >
                 <HugeiconsIcon icon={UserIcon} aria-hidden="true" strokeWidth={1.75} />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  variant="destructive"
-                  disabled={signingOut}
-                  onClick={() => startSignOut(() => signOutAction())}
-                >
-                  <HugeiconsIcon icon={Logout01Icon} aria-hidden="true" strokeWidth={1.75} />
-                  <span>Keluar</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+              <DropdownMenuContent align="end">{accountMenu}</DropdownMenuContent>
             </DropdownMenu>
           </div>
         </header>

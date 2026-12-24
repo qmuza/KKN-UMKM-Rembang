@@ -39,7 +39,7 @@ export async function getAdminUmkm() {
   return data;
 }
 
-export async function getUmkmById(id: string) {
+export async function getUmkmByID(id: string) {
   await requireAdmin();
 
   const supabase = await createSessionClient();

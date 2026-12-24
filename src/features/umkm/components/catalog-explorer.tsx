@@ -39,7 +39,7 @@ function EmptyCatalog({ hasData }: { hasData: boolean }) {
         <EmptyDescription>
           {hasData
             ? "Coba kata kunci lain atau pilih kategori Semua."
-            : "Tambahkan data melalui dashboard admin untuk mulai mengisi katalog."}
+            : "Usaha warga akan muncul di sini setelah ditayangkan."}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -106,7 +106,7 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
             {filtered.length === 0 ? (
               <EmptyCatalog hasData={data.length > 0} />
             ) : (
-              <div className="grid divide-y sm:grid-cols-2 sm:odd:*:border-r">
+              <div className="-mb-px grid *:border-b sm:grid-cols-2 sm:*:odd:border-r">
                 {filtered.map((item) => (
                   <UmkmCard
                     key={item.id}
@@ -124,7 +124,7 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
               <div className="h-96 border-b lg:h-128">
                 <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
               </div>
-              <div className="p-4">
+              <div className="p-4 max-lg:hidden">
                 {selected ? (
                   <UmkmDetail umkm={selected} onClose={handleClose} />
                 ) : (

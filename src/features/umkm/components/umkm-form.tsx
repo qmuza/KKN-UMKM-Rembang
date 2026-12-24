@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useState } from "react";
 
 import { FormError } from "@/components/form-error";
 import {
@@ -24,64 +24,63 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site";
-import { saveUmkmAction } from "@/features/umkm/actions";
 import { UmkmLocationField } from "@/features/umkm/components/umkm-location-field";
 import { UmkmPhotoField } from "@/features/umkm/components/umkm-photo-field";
 import { suggestedCategories } from "@/features/umkm/lib/categories";
+import { parseUmkmForm, type UmkmFieldErrors } from "@/features/umkm/lib/form-data";
+import { useSaveUmkm } from "@/features/umkm/lib/use-save-umkm";
+import { useUmkmPhoto } from "@/features/umkm/lib/use-umkm-photo";
 import type { Umkm } from "@/features/umkm/types";
-import { getText } from "@/lib/form-data";
 
 type TextFieldName = "nama" | "kategori" | "deskripsi" | "alamat" | "kontak";
 
-type FormState = Awaited<ReturnType<typeof saveUmkmAction>> & { submitted?: FormData };
-
-async function submitForm(_state: FormState, formData: FormData): Promise<FormState> {
-  return { ...(await saveUmkmAction(formData)), submitted: formData };
-}
-
-function readField(
-  submitted: FormData | undefined,
-  fallback: string | number | null | undefined,
-  name: string,
-) {
-  return submitted ? getText(submitted, name) : String(fallback ?? "");
-}
-
-function getFormDefaults(initial: Umkm | undefined, submitted: FormData | undefined) {
+function getFormDefaults(initial: Umkm | undefined) {
   return {
-    fotoUrl: readField(submitted, initial?.foto_url, "foto_url"),
-    latitude: readField(submitted, initial?.latitude, "latitude"),
-    longitude: readField(submitted, initial?.longitude, "longitude"),
-    isPublished: submitted
-      ? submitted.get("is_published") === "on"
-      : (initial?.is_published ?? true),
+    latitude: String(initial?.latitude ?? ""),
+    longitude: String(initial?.longitude ?? ""),
+    isPublished: initial?.is_published ?? true,
   };
 }
 
 export function UmkmForm({ initial }: { initial?: Umkm }) {
-  const [state, formAction, pending] = useActionState(submitForm, {});
-  const { error, fieldErrors, submitted } = state;
+  const [fieldErrors, setFieldErrors] = useState<UmkmFieldErrors>({});
+  const { save, saving, error } = useSaveUmkm(initial?.id);
+  const photo = useUmkmPhoto(initial?.foto_path ?? null);
 
-  // React resets the form after every action, so a rejected submission is restored from its own data.
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const { values, fieldErrors: invalid } = parseUmkmForm(new FormData(form));
+    setFieldErrors(invalid ?? {});
+    if (!values) {
+      const firstInvalid = form.elements.namedItem(Object.keys(invalid)[0] ?? "");
+      if (firstInvalid instanceof HTMLElement) firstInvalid.focus();
+      return;
+    }
+
+    try {
+      save({ ...values, foto_path: await photo.upload() });
+    } catch {
+      // The photo field shows why the upload failed.
+    }
+  }
+
   function control(name: TextFieldName) {
     return {
       id: name,
       name,
-      defaultValue: submitted ? getText(submitted, name) : (initial?.[name] ?? ""),
-      "aria-invalid": Boolean(fieldErrors && name in fieldErrors),
+      defaultValue: initial?.[name] ?? "",
+      "aria-invalid": Boolean(fieldErrors[name]),
     };
   }
 
   const kategori = control("kategori");
-  const defaults = getFormDefaults(initial, submitted);
+  const defaults = getFormDefaults(initial);
   const submitLabel = initial ? "Simpan perubahan" : "Tambah UMKM";
 
   return (
-    <form action={formAction} className="space-y-6">
-      <Input type="hidden" name="id" value={initial?.id ?? ""} />
-
-      <FormError message={error} />
-
+    <form onSubmit={handleSubmit} className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Informasi usaha</CardTitle>
@@ -95,17 +94,12 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
                 required
                 placeholder="Contoh: Keripik Pisang Sri Rejeki"
               />
-              <FieldError>{fieldErrors?.nama}</FieldError>
+              <FieldError>{fieldErrors.nama?.[0]}</FieldError>
             </Field>
 
             <Field>
               <FieldLabel htmlFor="kategori">Kategori</FieldLabel>
-              <Autocomplete
-                key={kategori.defaultValue}
-                name="kategori"
-                defaultValue={kategori.defaultValue}
-                openOnFocus
-              >
+              <Autocomplete name="kategori" defaultValue={kategori.defaultValue} openOnFocus>
                 <AutocompleteInput
                   id="kategori"
                   required
@@ -122,7 +116,7 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
                   </AutocompleteList>
                 </AutocompleteContent>
               </Autocomplete>
-              <FieldError>{fieldErrors?.kategori}</FieldError>
+              <FieldError>{fieldErrors.kategori?.[0]}</FieldError>
             </Field>
 
             <Field className="sm:col-span-2">
@@ -152,21 +146,22 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
               />
             </Field>
 
+            <Input type="hidden" name="foto_path" value={photo.path ?? ""} />
             <UmkmPhotoField
-              key={defaults.fotoUrl}
-              defaultUrl={defaults.fotoUrl}
-              error={fieldErrors?.foto_url}
+              previewUrl={photo.previewUrl}
+              error={photo.error}
+              onChoose={photo.choose}
+              onRemove={photo.remove}
             />
           </div>
         </CardContent>
       </Card>
 
       <UmkmLocationField
-        key={`${defaults.latitude},${defaults.longitude}`}
         defaultLatitude={defaults.latitude}
         defaultLongitude={defaults.longitude}
-        latitudeError={fieldErrors?.latitude}
-        longitudeError={fieldErrors?.longitude}
+        latitudeError={fieldErrors.latitude?.[0]}
+        longitudeError={fieldErrors.longitude?.[0]}
       />
 
       <Field orientation="horizontal">
@@ -177,11 +172,13 @@ export function UmkmForm({ initial }: { initial?: Umkm }) {
         </FieldContent>
       </Field>
 
+      <FormError message={error} />
+
       <div className="flex justify-end gap-2">
         <Button variant="outline" render={<Link href="/admin" />}>
           Batal
         </Button>
-        <Button type="submit" loading={pending}>
+        <Button type="submit" loading={photo.uploading || saving}>
           {submitLabel}
         </Button>
       </div>

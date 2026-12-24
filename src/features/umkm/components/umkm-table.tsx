@@ -38,7 +38,7 @@ const columns = columnHelper.columns([
     cell: ({ row }) => {
       const umkm = row.original;
       return (
-        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-64 lg:w-xs">
+        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-64 xl:w-xs">
           <Link
             href={`/admin/umkm/${umkm.id}/edit`}
             className="block truncate font-medium underline-offset-4 hover:underline"
@@ -72,7 +72,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.accessor((row) => getMissingFields(row).length, {
     id: "kelengkapan",
-    meta: { hideBelow: "lg" },
+    meta: { hideBelow: "xl" },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Kelengkapan" />,
     cell: ({ row }) => {
       const missing = getMissingFields(row.original);

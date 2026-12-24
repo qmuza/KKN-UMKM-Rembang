@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+const latitudeError = "Latitude harus berada di antara -90 dan 90.";
+const longitudeError = "Longitude harus berada di antara -180 dan 180.";
+
+/** The editable fields of a UMKM. The form and the procedures validate with the same rules. */
+export const umkmInput = z
+  .object({
+    nama: z.string().trim().min(1, "Nama usaha wajib diisi."),
+    kategori: z.string().trim().min(1, "Kategori wajib diisi."),
+    deskripsi: z.string().nullable(),
+    alamat: z.string().nullable(),
+    kontak: z.string().nullable(),
+    foto_path: z
+      .string()
+      .regex(/^umkm\/[0-9a-f-]{36}\.(?:jpg|png|webp|avif)$/)
+      .nullable(),
+    latitude: z.number(latitudeError).min(-90, latitudeError).max(90, latitudeError).nullable(),
+    longitude: z
+      .number(longitudeError)
+      .min(-180, longitudeError)
+      .max(180, longitudeError)
+      .nullable(),
+    is_published: z.boolean(),
+  })
+  .refine(({ latitude, longitude }) => (latitude === null) === (longitude === null), {
+    path: ["latitude"],
+    error: "Isi latitude dan longitude sekaligus, atau kosongkan keduanya.",
+  });
+
+export const umkmIdInput = z.object({ id: z.uuid() });
+
+export const umkmPhotoInput = z.object({
+  type: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]),
+});

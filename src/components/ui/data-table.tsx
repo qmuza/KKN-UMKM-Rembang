@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/table";
 
 /** `hideBelow` drops a less important column on screens narrower than the breakpoint. */
-type DataTableColumnMeta = { hideBelow?: "md" | "lg" };
+type DataTableColumnMeta = { hideBelow?: "md" | "lg" | "xl" };
 
 const dataTableFeatures = tableFeatures({
   columnMeta: metaHelper<DataTableColumnMeta>(),
@@ -112,7 +112,7 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
   );
 }
 
-type DataTableProps<TData extends RowData> = {
+type DataTableProps<TData extends { id: string }> = {
   columns: readonly ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
   initialSorting?: SortingState;
@@ -120,7 +120,7 @@ type DataTableProps<TData extends RowData> = {
   empty?: React.ReactNode;
 };
 
-function DataTable<TData extends RowData>({
+function DataTable<TData extends { id: string }>({
   columns,
   data,
   initialSorting = emptySorting,
@@ -132,6 +132,8 @@ function DataTable<TData extends RowData>({
       features: dataTableFeatures,
       columns: [...columns],
       data,
+      // Keyed by position, a row would hand its open menu or dialog to the row that replaces it.
+      getRowId: (row) => row.id,
       initialState: {
         sorting: initialSorting,
         pagination: { pageIndex: 0, pageSize },

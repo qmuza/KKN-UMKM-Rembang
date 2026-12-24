@@ -16,7 +16,7 @@ function makeUmkm(overrides: Partial<Umkm>): Umkm {
     deskripsi: "Kopi tubruk",
     alamat: "Dusun Krajan",
     kontak: "081234567890",
-    foto_url: "https://images.unsplash.com/photo-1",
+    foto_path: "umkm/photo.jpg",
     latitude: -6.74,
     longitude: 111.41,
     is_published: true,
@@ -30,7 +30,7 @@ describe("dashboard helpers", () => {
   test("detects missing photo, contact, and coordinates", () => {
     const complete = makeUmkm({});
     const incomplete = makeUmkm({
-      foto_url: null,
+      foto_path: null,
       kontak: "belum ada",
       latitude: null,
       longitude: null,
@@ -43,7 +43,7 @@ describe("dashboard helpers", () => {
   test("summarizes total, draft, and incomplete counts", () => {
     const items = [
       makeUmkm({ id: "1" }),
-      makeUmkm({ id: "2", foto_url: null, is_published: false }),
+      makeUmkm({ id: "2", foto_path: null, is_published: false }),
       makeUmkm({ id: "3", kontak: null }),
     ];
 
@@ -57,7 +57,7 @@ describe("dashboard helpers", () => {
   test("filters by view and search query", () => {
     const items = [
       makeUmkm({ id: "1", nama: "Roti Sendang", is_published: true }),
-      makeUmkm({ id: "2", nama: "Bambu Lestari", foto_url: null, is_published: false }),
+      makeUmkm({ id: "2", nama: "Bambu Lestari", foto_path: null, is_published: false }),
     ];
 
     expect(filterAdminUmkm(items, "draft", "bambu").map((item) => item.id)).toEqual(["2"]);
