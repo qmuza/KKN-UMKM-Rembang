@@ -11,8 +11,9 @@ export function listCategories(data: Umkm[]) {
 }
 
 export function filterCatalog(data: Umkm[], { query, category }: CatalogFilter) {
-  const inCategory = data.filter(
+  return searchUmkm(
+    data,
+    query,
     (item) => category === ALL_CATEGORIES || item.kategori === category,
   );
-  return searchUmkm(inCategory, query);
 }

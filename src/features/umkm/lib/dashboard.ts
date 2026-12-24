@@ -31,10 +31,9 @@ export function summarizeDashboard(data: Umkm[]) {
 }
 
 export function filterAdminUmkm(data: Umkm[], view: AdminView, query: string): Umkm[] {
-  const inView = data.filter((item) => {
+  return searchUmkm(data, query, (item) => {
     if (view === "draft" && item.is_published) return false;
     if (view === "incomplete" && getMissingFields(item).length === 0) return false;
     return true;
   });
-  return searchUmkm(inView, query);
 }
