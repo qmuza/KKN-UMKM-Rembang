@@ -99,18 +99,21 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
     if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ behavior: "instant" });
   }
 
+  function handleClose() {
+    setSelectedId(null);
+    setSheetOpen(false);
+  }
+
   function handleSearch(value: string) {
     setQuery(value);
     showResults();
-    setSelectedId(null);
-    setSheetOpen(false);
+    handleClose();
   }
 
   function handleCategory(value: string) {
     setCategory(value);
     showResults();
-    setSelectedId(null);
-    setSheetOpen(false);
+    handleClose();
   }
 
   function handleSelect(id: string) {
@@ -118,11 +121,6 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
     if (window.matchMedia("(max-width: 1023px)").matches) {
       setSheetOpen(true);
     }
-  }
-
-  function handleClose() {
-    setSelectedId(null);
-    setSheetOpen(false);
   }
 
   return (

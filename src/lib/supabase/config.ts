@@ -1,6 +1,6 @@
 const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 // Only the origin, because a trailing slash or `/rest/v1/` breaks photos and queries.
-const url = rawUrl ? URL.parse(rawUrl)?.origin : undefined;
+const url = rawUrl?.match(/^https?:\/\/[^/]+/)?.[0];
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
 if (rawUrl && !url) {

@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import Link from "next/link";
 
 import { FormError } from "@/components/form-error";
@@ -36,7 +35,7 @@ export function UmkmFormActions({
           {/* A phone has no room for three buttons, and the breadcrumb also leads back. */}
           <Button
             variant="outline"
-            className={cn(canAddAnother && "max-sm:hidden")}
+            className={canAddAnother ? "max-sm:hidden" : undefined}
             render={<Link href="/admin" />}
           >
             Batal

@@ -22,7 +22,10 @@ export function searchUmkm(data: Umkm[], query: string) {
       ? exact
       : entries.filter(({ text }) => {
           const textWords = splitWords(text);
-          return words.every((word) => textWords.some((other) => other.startsWith(word)));
+          return (
+            words.length > 0 &&
+            words.every((word) => textWords.some((other) => other.startsWith(word)))
+          );
         });
 
   return matches.map(({ umkm }) => umkm);
