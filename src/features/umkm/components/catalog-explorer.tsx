@@ -45,13 +45,44 @@ function EmptyCatalog({ hasData }: { hasData: boolean }) {
   );
 }
 
-export function CatalogExplorer({ data }: { data: Umkm[] }) {
+const noUmkm: Umkm[] = [];
+const skeletonCards = ["a", "b", "c", "d", "e", "f"];
+
+type CatalogListProps = {
+  /** Omit while loading. */
+  items?: Umkm[];
+  hasData: boolean;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+};
+
+function CatalogList({ items, hasData, selectedId, onSelect }: CatalogListProps) {
+  if (items?.length === 0) return <EmptyCatalog hasData={hasData} />;
+
+  return (
+    <div className="-mb-px grid *:border-b sm:grid-cols-2 sm:*:odd:border-r">
+      {items
+        ? items.map((item) => (
+            <UmkmCard
+              key={item.id}
+              umkm={item}
+              isActive={item.id === selectedId}
+              onSelect={onSelect}
+            />
+          ))
+        : skeletonCards.map((key) => <UmkmCard key={key} isActive={false} onSelect={onSelect} />)}
+    </div>
+  );
+}
+
+/** Omit `data` while it loads. */
+export function CatalogExplorer({ data }: { data?: Umkm[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL_CATEGORIES);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const filtered = filterCatalog(data, { query, category });
+  const filtered = filterCatalog(data ?? noUmkm, { query, category });
   const selected = filtered.find((item) => item.id === selectedId);
 
   function handleSearch(value: string) {
@@ -82,7 +113,8 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
     <>
       <GridFrame className="lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
-          <div className="border-b p-4">
+          {/* The loaded catalog replaces this one, so anything typed before then would be lost. */}
+          <div className="border-b p-4" inert={!data}>
             <SearchInput
               label="Cari UMKM"
               value={query}
@@ -93,33 +125,32 @@ export function CatalogExplorer({ data }: { data: Umkm[] }) {
                 <FilterMenu
                   label="Filter kategori"
                   value={category}
-                  options={listCategories(data).map((item) => ({ value: item, label: item }))}
+                  options={listCategories(data ?? noUmkm).map((item) => ({
+                    value: item,
+                    label: item,
+                  }))}
                   onValueChange={handleCategory}
                 />
               }
             />
-            <output className="sr-only">{filtered.length} usaha ditemukan</output>
+            {data && <output className="sr-only">{filtered.length} usaha ditemukan</output>}
           </div>
 
-          {filtered.length === 0 ? (
-            <EmptyCatalog hasData={data.length > 0} />
-          ) : (
-            <div className="-mb-px grid *:border-b sm:grid-cols-2 sm:*:odd:border-r">
-              {filtered.map((item) => (
-                <UmkmCard
-                  key={item.id}
-                  umkm={item}
-                  isActive={item.id === selectedId}
-                  onSelect={handleSelect}
-                />
-              ))}
-            </div>
-          )}
+          <CatalogList
+            items={data && filtered}
+            hasData={Boolean(data?.length)}
+            selectedId={selectedId}
+            onSelect={handleSelect}
+          />
         </div>
 
         <aside className="max-lg:order-first lg:col-span-2">
           <div className="relative h-64 lg:map-panel">
-            <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
+            {data ? (
+              <UmkmMap umkm={filtered} selectedId={selectedId} onSelect={handleSelect} />
+            ) : (
+              <div className="h-full w-full bg-canvas bg-dots" />
+            )}
             {selected && (
               <div className="absolute inset-x-3 bottom-10 rounded-xl bg-popover p-4 shadow-lg ring-1 ring-line transition duration-200 ease-out max-lg:hidden starting:translate-y-2 starting:opacity-0">
                 <UmkmDetail umkm={selected} onClose={handleClose} />

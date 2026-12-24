@@ -40,8 +40,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-/** `hideBelow` drops a less important column on screens narrower than the breakpoint. */
-type DataTableColumnMeta = { hideBelow?: "md" | "lg" | "xl" };
+/**
+ * `hideBelow` drops a less important column on screens narrower than the breakpoint.
+ * `skeleton` stands in for the cell while the table loads.
+ */
+type DataTableColumnMeta = { hideBelow?: "md" | "lg" | "xl"; skeleton?: React.ReactNode };
 
 const dataTableFeatures = tableFeatures({
   columnMeta: metaHelper<DataTableColumnMeta>(),
@@ -58,6 +61,7 @@ const dataTableFeatures = tableFeatures({
 });
 
 const emptySorting: SortingState = [];
+const skeletonRowCount = 8;
 
 type DataTableFeatures = typeof dataTableFeatures;
 
@@ -114,7 +118,8 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
 
 type DataTableProps<TData extends { id: string }> = {
   columns: readonly ColumnDef<DataTableFeatures, TData>[];
-  data: TData[];
+  /** Omit while loading. */
+  data?: TData[];
   initialSorting?: SortingState;
   pageSize?: number;
   empty?: React.ReactNode;
@@ -122,11 +127,13 @@ type DataTableProps<TData extends { id: string }> = {
 
 function DataTable<TData extends { id: string }>({
   columns,
-  data,
+  data: loadedData,
   initialSorting = emptySorting,
   pageSize = 15,
   empty,
 }: DataTableProps<TData>) {
+  const loading = loadedData === undefined;
+  const data = React.useMemo(() => loadedData ?? [], [loadedData]);
   const table = useTable(
     {
       features: dataTableFeatures,
@@ -146,13 +153,13 @@ function DataTable<TData extends { id: string }>({
   const pageCount = table.getPageCount();
   const { pageIndex } = table.state.pagination;
 
-  if (rows.length === 0 && empty) {
+  if (!loading && rows.length === 0 && empty) {
     return <>{empty}</>;
   }
 
   return (
-    <div>
-      <Table>
+    <div aria-busy={loading || undefined}>
+      <Table inert={loading}>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
@@ -168,6 +175,16 @@ function DataTable<TData extends { id: string }>({
           ))}
         </TableHeader>
         <TableBody>
+          {loading &&
+            Array.from({ length: skeletonRowCount }, (_, index) => (
+              <TableRow key={index}>
+                {table.getAllLeafColumns().map(({ id, columnDef }) => (
+                  <TableCell key={id} data-hide-below={columnDef.meta?.hideBelow}>
+                    {columnDef.meta?.skeleton}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
           {rows.map((row) => (
             <TableRow key={row.id}>
               {row.getAllCells().map((cell) => (
