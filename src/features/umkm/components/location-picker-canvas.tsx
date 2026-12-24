@@ -46,6 +46,8 @@ export function LocationPickerCanvas({ position, onChange }: LocationPickerCanva
           position={position}
           icon={pickerIcon}
           draggable
+          // It can only be dragged. The coordinate field is the way to move it with a keyboard.
+          keyboard={false}
           eventHandlers={{
             dragend() {
               const next = markerRef.current?.getLatLng();

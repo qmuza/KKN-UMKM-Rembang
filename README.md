@@ -11,6 +11,7 @@ Katalog dan peta berada dalam satu halaman. Pengunjung dapat mencari usaha, memf
 - Halaman setiap usaha di `/umkm/<slug>`, dengan pratinjau saat tautannya dibagikan.
 - Dashboard admin dengan autentikasi Supabase.
 - CRUD data UMKM: tambah, edit, hapus, dan status tayang/draft.
+- Unduh semua data UMKM sebagai file Excel.
 - Row Level Security: publik hanya bisa membaca data yang tayang.
 - Identitas desa, kecamatan, kabupaten, dan pusat peta diatur melalui environment variable.
 - Siap deploy ke Vercel.
@@ -48,8 +49,8 @@ NEXT_PUBLIC_VILLAGE_TYPE=Desa
 NEXT_PUBLIC_DISTRICT=Kecamatan
 NEXT_PUBLIC_REGENCY=Kabupaten
 NEXT_PUBLIC_PROGRAM_NAME=KKN-PPM UGM
-NEXT_PUBLIC_MAP_CENTER_LAT=-2.5489
-NEXT_PUBLIC_MAP_CENTER_LNG=118.0149
+NEXT_PUBLIC_MAP_CENTER_LAT=
+NEXT_PUBLIC_MAP_CENTER_LNG=
 ```
 
 | Variabel                        | Keterangan                                           |
@@ -61,7 +62,7 @@ NEXT_PUBLIC_MAP_CENTER_LNG=118.0149
 | `NEXT_PUBLIC_DISTRICT`          | Nama kecamatan tanpa kata "Kecamatan".               |
 | `NEXT_PUBLIC_REGENCY`           | Nama kabupaten tanpa kata "Kabupaten".               |
 | `NEXT_PUBLIC_PROGRAM_NAME`      | Nama program KKN yang ditampilkan di halaman publik. |
-| `NEXT_PUBLIC_MAP_CENTER_LAT`    | Latitude pusat awal peta.                            |
+| `NEXT_PUBLIC_MAP_CENTER_LAT`    | Latitude pusat awal peta. Kosong: seluruh Indonesia. |
 | `NEXT_PUBLIC_MAP_CENTER_LNG`    | Longitude pusat awal peta.                           |
 
 Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deployment/build sendiri dengan env yang sesuai.
@@ -69,8 +70,8 @@ Nilai `NEXT_PUBLIC_*` disematkan saat build. Karena itu, setiap desa perlu deplo
 ## Setup Supabase
 
 1. Buat project baru di [supabase.com](https://supabase.com).
-2. Salin `Project URL` dan publishable key (atau legacy `anon` key) ke `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
-3. Buka **SQL Editor**, jalankan isi setiap file di `supabase/migrations` satu per satu, sesuai urutan nama file.
+2. Salin `Project URL` dan publishable key (atau legacy `anon` key, jangan secret key) ke `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`.
+3. Buka **SQL Editor**, jalankan isi setiap file di `supabase/migrations` satu per satu, sesuai urutan nama file. Jalankan setiap file satu kali saja.
 
 Migrasi tersebut membuat:
 
@@ -79,12 +80,14 @@ Migrasi tersebut membuat:
 - kebijakan Row Level Security,
 - bucket Storage `umkm-images` untuk foto produk (JPG, PNG, WebP, atau AVIF, maksimal 5 MB).
 
-Jika memakai Supabase CLI:
+Sebagai pengganti langkah 3, dengan Supabase CLI:
 
 ```bash
 supabase link --project-ref <project-ref>
 supabase db push
 ```
+
+Jika halaman menampilkan "Gagal memuat data UMKM", lihat kode di log server (terminal, atau **Logs** di Vercel). `PGRST205` berarti migrasi belum dijalankan. `PGRST301` berarti key salah.
 
 ## Membuat akun administrator
 
@@ -95,8 +98,11 @@ insert into public.profiles (id, role)
 select id, 'admin'
 from auth.users
 where email = 'admin@desa.id'
-on conflict (id) do update set role = excluded.role;
+on conflict (id) do update set role = excluded.role
+returning id, role;
 ```
+
+Jika hasilnya kosong, email tersebut tidak cocok dengan akun mana pun.
 
 Masuk ke dashboard melalui `/admin/login`.
 
@@ -154,11 +160,10 @@ Data UMKM berasal dari tabel `umkm` di Supabase. Jika Supabase belum dikonfigura
 
 ## Deployment per desa
 
-1. Import repository ini ke Vercel.
-2. Isi semua environment variable pada project Vercel sesuai desa.
-3. Deploy.
-4. Buat project Supabase terpisah atau gunakan database yang sama dengan data UMKM masing-masing desa.
-5. Jalankan migrasi pada database tujuan.
+1. Buat project Supabase khusus untuk desa ini, jalankan migrasi, lalu buat akun administrator. Jangan memakai satu database untuk beberapa desa, karena semua data akan tercampur.
+2. Import repository ini ke Vercel.
+3. Isi semua environment variable pada project Vercel sesuai desa.
+4. Deploy. Setiap kali environment variable diubah, lakukan **Redeploy**.
 
 Tidak perlu konfigurasi tambahan untuk peta karena memakai OpenStreetMap.
 

@@ -92,6 +92,7 @@ export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocation
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
                 aria-invalid={Boolean(error)}
+                aria-describedby={error && "koordinat-error"}
                 autoComplete="off"
                 placeholder="-6.740500, 111.414200"
               />
@@ -108,7 +109,7 @@ export function UmkmLocationField({ defaultValue, error, loading }: UmkmLocation
                 </Button>
               )}
             </div>
-            <FieldError>{error}</FieldError>
+            <FieldError id="koordinat-error">{error}</FieldError>
           </Field>
         </div>
       </CardContent>

@@ -2,7 +2,7 @@
 
 import { Search01Icon, Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FilterMenu } from "@/components/filter-menu";
 import { GridFrame } from "@/components/grid-frame";
@@ -18,7 +18,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { UmkmCard } from "@/features/umkm/components/umkm-card";
 import { UmkmDetail } from "@/features/umkm/components/umkm-detail";
 import { UmkmMap } from "@/features/umkm/components/umkm-map";
-import { ALL_CATEGORIES, filterCatalog, listCategories } from "@/features/umkm/lib/catalog";
+import { useCatalogFilter } from "@/features/umkm/lib/use-catalog-filter";
 import type { Umkm } from "@/features/umkm/types";
 
 function EmptyCatalog({ hasData }: { hasData: boolean }) {
@@ -77,31 +77,26 @@ function CatalogList({ items, hasData, selectedId, onSelect }: CatalogListProps)
 
 /** Omit `data` while it loads. */
 export function CatalogExplorer({ data }: { data?: Umkm[] }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(ALL_CATEGORIES);
+  const { query, setQuery, category, setCategory, categories, filtered } = useCatalogFilter(
+    data ?? noUmkm,
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const filtered = filterCatalog(data ?? noUmkm, { query, category });
+  const listRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+
   const selected = filtered.find((item) => item.id === selectedId);
 
-  function handleSearch(value: string) {
-    setQuery(value);
-    setSelectedId(null);
-    setSheetOpen(false);
-  }
+  // The details open at the bottom of the map, which can be below the screen.
+  useEffect(() => {
+    if (selectedId) detailRef.current?.scrollIntoView({ block: "nearest" });
+  }, [selectedId]);
 
-  function handleCategory(value: string) {
-    setCategory(value);
-    setSelectedId(null);
-    setSheetOpen(false);
-  }
-
-  function handleSelect(id: string) {
-    setSelectedId(id);
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
-      setSheetOpen(true);
-    }
+  /** The search stays on screen, so new results may start above it. */
+  function showResults() {
+    const list = listRef.current;
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ behavior: "instant" });
   }
 
   function handleClose() {
@@ -109,23 +104,42 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
     setSheetOpen(false);
   }
 
+  function handleSearch(value: string) {
+    setQuery(value);
+    showResults();
+    handleClose();
+  }
+
+  function handleCategory(value: string) {
+    setCategory(value);
+    showResults();
+    handleClose();
+  }
+
+  function handleSelect(id: string) {
+    setSelectedId(id);
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      setSheetOpen(true);
+    }
+  }
+
   return (
     <>
       <GridFrame className="lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
+        <div ref={listRef} className="min-w-0 scroll-mt-16 lg:col-span-3">
           {/* The loaded catalog replaces this one, so anything typed before then would be lost. */}
-          <div className="border-b p-4" inert={!data}>
+          <div className="below-site-header z-10 border-b bg-background p-4" inert={!data}>
             <SearchInput
               label="Cari UMKM"
               value={query}
               onValueChange={handleSearch}
-              placeholder="Cari usaha, produk, atau dusun"
+              placeholder="Cari usaha"
               shortcut
               endAddon={
                 <FilterMenu
                   label="Filter kategori"
                   value={category}
-                  options={listCategories(data ?? noUmkm).map((item) => ({
+                  options={categories.map((item) => ({
                     value: item,
                     label: item,
                   }))}
@@ -152,7 +166,10 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
               <div className="h-full w-full bg-canvas bg-dots" />
             )}
             {selected && (
-              <div className="absolute inset-x-3 bottom-10 rounded-xl bg-popover p-4 shadow-lg ring-1 ring-line transition duration-200 ease-out max-lg:hidden starting:translate-y-2 starting:opacity-0">
+              <div
+                ref={detailRef}
+                className="absolute inset-x-3 bottom-10 scroll-mb-3 rounded-xl bg-popover p-4 shadow-lg ring-1 ring-line transition duration-200 ease-out max-lg:hidden starting:translate-y-2 starting:opacity-0"
+              >
                 <UmkmDetail umkm={selected} onClose={handleClose} />
               </div>
             )}
@@ -172,7 +189,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
         <DrawerContent>
           <DrawerTitle className="sr-only">{selected?.nama ?? "Detail UMKM"}</DrawerTitle>
           {selected && (
-            <div className="overflow-y-auto p-4">
+            <div className="overflow-y-auto overscroll-contain p-4">
               <UmkmDetail umkm={selected} onClose={() => setSheetOpen(false)} />
             </div>
           )}

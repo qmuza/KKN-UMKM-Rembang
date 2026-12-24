@@ -4,34 +4,47 @@ import { useTransition } from "react";
 import type { z } from "zod";
 
 import { toast } from "@/components/ui/toast";
+import { forgetDashboardState } from "@/features/umkm/lib/dashboard-state";
 import type { umkmInput } from "@/features/umkm/schema";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
 
-/** Creates a UMKM, or updates the one with this ID, then returns to the dashboard. */
+/** Creates a UMKM, or updates the one with this ID. */
 export function useSaveUmkm(id: string | undefined) {
   const router = useRouter();
   const [leaving, startLeaving] = useTransition();
 
-  function onSuccess() {
-    startLeaving(() => {
-      router.push("/admin");
-      router.refresh();
-    });
+  /** Also runs when the admin has left the form, so they learn that it was saved after all. */
+  function confirmSaved(message: string) {
+    toast.success(message);
+    router.refresh();
   }
 
-  const creation = useMutation(rpc.umkm.createUmkm.mutationOptions({ onSuccess }));
-  const update = useMutation(rpc.umkm.updateUmkm.mutationOptions({ onSuccess }));
+  const creation = useMutation(
+    rpc.umkm.createUmkm.mutationOptions({
+      onSuccess: (_, { nama, is_published }) => {
+        // An earlier search or filter could hide the new record.
+        forgetDashboardState();
+        confirmSaved(
+          `${nama} ${is_published ? "ditambahkan ke katalog" : "disimpan sebagai draft"}`,
+        );
+      },
+    }),
+  );
+  const update = useMutation(
+    rpc.umkm.updateUmkm.mutationOptions({
+      onSuccess: (_, { values }) => confirmSaved(`${values.nama} diperbarui`),
+    }),
+  );
 
-  function save(values: z.infer<typeof umkmInput>) {
-    const { nama, is_published } = values;
-
-    if (id) {
-      update.mutate({ id, values }, { onSuccess: () => toast.success(`${nama} diperbarui`) });
-    } else {
-      const result = is_published ? "ditambahkan ke katalog" : "disimpan sebagai draft";
-      creation.mutate(values, { onSuccess: () => toast.success(`${nama} ${result}`) });
-    }
+  /** Returns to the dashboard afterwards, unless `onSaved` does something else. */
+  function save(
+    values: z.infer<typeof umkmInput>,
+    onSaved = () => startLeaving(() => router.push("/admin")),
+  ) {
+    // Unlike the callbacks above, these only run while the form is open.
+    if (id) update.mutate({ id, values }, { onSuccess: onSaved });
+    else creation.mutate(values, { onSuccess: onSaved });
   }
 
   return {

@@ -1,5 +1,13 @@
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+// Only the origin, because a trailing slash or `/rest/v1/` breaks photos and queries.
+const url = rawUrl?.match(/^https?:\/\/[^/]+/)?.[0];
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+if (rawUrl && !url) {
+  throw new Error(
+    `NEXT_PUBLIC_SUPABASE_URL tidak valid: ${rawUrl}. Contoh yang benar: https://abcdefgh.supabase.co`,
+  );
+}
 
 export function getSupabaseUrl() {
   return url;

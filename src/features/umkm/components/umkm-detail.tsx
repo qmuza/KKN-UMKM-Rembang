@@ -21,7 +21,7 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
           <UmkmPhoto umkm={umkm} sizes="64px" />
         </div>
         <div className="min-w-0 flex-1">
-          <Typography variant="h3" clamp={2}>
+          <Typography variant="h3" as="h2" clamp={2}>
             {umkm.nama}
           </Typography>
           <Typography variant="caption" clamp={2} className="mt-0.5">
@@ -34,7 +34,7 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
       </div>
 
       {umkm.deskripsi && (
-        <Typography variant="body" className="mt-4 break-words">
+        <Typography variant="body" clamp={3} className="mt-4">
           {umkm.deskripsi}
         </Typography>
       )}

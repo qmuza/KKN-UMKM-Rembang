@@ -1,6 +1,11 @@
 "use client";
 
-import { Delete02Icon, Edit02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import {
+  Delete02Icon,
+  Edit02Icon,
+  LinkSquare02Icon,
+  MoreHorizontalIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
@@ -27,15 +32,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import type { Umkm } from "@/features/umkm/types";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
 
-type UmkmRowActionsProps = {
-  id: string;
-  nama: string;
-};
-
-export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
+export function UmkmRowActions({ umkm }: { umkm: Umkm }) {
+  const { id, nama } = umkm;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const router = useRouter();
@@ -69,6 +71,14 @@ export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
             <HugeiconsIcon icon={Edit02Icon} aria-hidden="true" strokeWidth={1.75} />
             <span>Edit</span>
           </DropdownMenuItem>
+          {umkm.is_published && (
+            <DropdownMenuItem
+              render={<a href={`/umkm/${umkm.slug}`} target="_blank" rel="noopener" />}
+            >
+              <HugeiconsIcon icon={LinkSquare02Icon} aria-hidden="true" strokeWidth={1.75} />
+              <span>Lihat halaman</span>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={openConfirm}>
             <HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={1.75} />
@@ -83,6 +93,7 @@ export function UmkmRowActions({ id, nama }: UmkmRowActionsProps) {
             <AlertDialogTitle>Hapus {nama}?</AlertDialogTitle>
             <AlertDialogDescription>
               Data usaha ini dihapus permanen dan tidak dapat dikembalikan.
+              {umkm.is_published && " Jika hanya tutup sementara, ubah menjadi draft."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deletion.error && (

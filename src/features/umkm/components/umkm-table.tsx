@@ -9,6 +9,7 @@ import {
   createDataTableColumnHelper,
   DataTable,
   DataTableColumnHeader,
+  type DataTableState,
 } from "@/components/ui/data-table";
 import {
   Empty,
@@ -23,7 +24,10 @@ import { UmkmRowActions } from "@/features/umkm/components/umkm-row-actions";
 import { getMissingFields, type MissingField } from "@/features/umkm/lib/dashboard";
 import type { Umkm } from "@/features/umkm/types";
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
+const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeZone: "Asia/Jakarta",
+});
 
 const missingLabels: Record<MissingField, string> = {
   foto: "foto",
@@ -47,7 +51,7 @@ const columns = columnHelper.columns([
     cell: ({ row }) => {
       const umkm = row.original;
       return (
-        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-64 xl:w-xs">
+        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-60 xl:w-64 2xl:w-xs">
           <Link
             href={`/admin/umkm/${umkm.id}/edit`}
             className="block truncate font-medium underline-offset-4 hover:underline"
@@ -110,20 +114,28 @@ const columns = columnHelper.columns([
     header: () => <span className="sr-only">Aksi</span>,
     cell: ({ row }) => (
       <div className="flex justify-end">
-        <UmkmRowActions id={row.original.id} nama={row.original.nama} />
+        <UmkmRowActions umkm={row.original} />
       </div>
     ),
   }),
 ]);
 
-const defaultSorting = [{ id: "updated_at", desc: true }];
+type UmkmTableProps = {
+  /** Omit while loading. */
+  data?: Umkm[];
+  /** Whether there are records that the search or filter hides. */
+  hasAnyData: boolean;
+  state: DataTableState;
+  onStateChange: (state: DataTableState) => void;
+};
 
-export function UmkmTable({ data, hasAnyData = false }: { data?: Umkm[]; hasAnyData?: boolean }) {
+export function UmkmTable({ data, hasAnyData, state, onStateChange }: UmkmTableProps) {
   return (
     <DataTable
       columns={columns}
       data={data}
-      initialSorting={defaultSorting}
+      state={state}
+      onStateChange={onStateChange}
       empty={
         <Empty>
           <EmptyHeader>

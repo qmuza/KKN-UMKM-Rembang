@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { GridFrame } from "@/components/grid-frame";
 import { Typography } from "@/components/ui/typography";
+import { CatalogLink } from "@/features/umkm/components/catalog-link";
 import { UmkmLinks } from "@/features/umkm/components/umkm-links";
 import { UmkmMap } from "@/features/umkm/components/umkm-map";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
@@ -23,9 +22,7 @@ export function UmkmProfile({ umkm }: { umkm: Umkm }) {
       </div>
 
       <div className="flex min-w-0 flex-col items-start gap-6 p-6 sm:p-8">
-        <Link href="/#katalog" className="text-muted-foreground hover:underline">
-          Kembali ke katalog
-        </Link>
+        <CatalogLink />
         <div className="max-w-full space-y-2">
           <Typography variant="h1" className="break-words">
             {umkm.nama}

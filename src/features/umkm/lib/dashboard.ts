@@ -1,5 +1,5 @@
 import { getCoordinates } from "@/features/umkm/lib/location";
-import { matchesSearch } from "@/features/umkm/lib/search";
+import { searchUmkm } from "@/features/umkm/lib/search";
 import { whatsappLink } from "@/features/umkm/lib/whatsapp";
 import type { Umkm } from "@/features/umkm/types";
 
@@ -31,9 +31,9 @@ export function summarizeDashboard(data: Umkm[]) {
 }
 
 export function filterAdminUmkm(data: Umkm[], view: AdminView, query: string): Umkm[] {
-  return data.filter((item) => {
+  return searchUmkm(data, query, (item) => {
     if (view === "draft" && item.is_published) return false;
     if (view === "incomplete" && getMissingFields(item).length === 0) return false;
-    return matchesSearch(item, query);
+    return true;
   });
 }

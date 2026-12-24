@@ -1,4 +1,4 @@
-import { matchesSearch } from "@/features/umkm/lib/search";
+import { searchUmkm } from "@/features/umkm/lib/search";
 import type { Umkm } from "@/features/umkm/types";
 
 export const ALL_CATEGORIES = "Semua";
@@ -11,8 +11,9 @@ export function listCategories(data: Umkm[]) {
 }
 
 export function filterCatalog(data: Umkm[], { query, category }: CatalogFilter) {
-  return data.filter(
-    (item) =>
-      (category === ALL_CATEGORIES || item.kategori === category) && matchesSearch(item, query),
+  return searchUmkm(
+    data,
+    query,
+    (item) => category === ALL_CATEGORIES || item.kategori === category,
   );
 }

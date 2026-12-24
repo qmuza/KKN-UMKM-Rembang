@@ -12,9 +12,9 @@ export function getCoordinates({
   return latitude === null || longitude === null ? null : [latitude, longitude];
 }
 
-/** Reads "-6.7405, 111.4142", the format Google Maps copies. */
+/** Reads "-6.7405, 111.4142", the format Google Maps copies, also in brackets. */
 export function parseCoordinates(text: string): Coordinates | null {
-  const match = /^(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)$/.exec(text.trim());
+  const match = /^\(?(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)\)?$/.exec(text.trim());
   if (!match) return null;
 
   const latitude = Number(match[1]);
