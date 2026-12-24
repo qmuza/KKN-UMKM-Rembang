@@ -19,7 +19,10 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-header"
-      className={cn("flex min-h-10 items-center justify-between gap-3 px-4 py-2", className)}
+      className={cn(
+        "flex min-h-10 flex-wrap items-center justify-between gap-3 px-4 py-2",
+        className,
+      )}
       {...props}
     />
   );

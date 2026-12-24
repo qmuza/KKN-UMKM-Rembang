@@ -9,6 +9,7 @@ import {
   createDataTableColumnHelper,
   DataTable,
   DataTableColumnHeader,
+  type DataTableState,
 } from "@/components/ui/data-table";
 import {
   Empty,
@@ -119,14 +120,22 @@ const columns = columnHelper.columns([
   }),
 ]);
 
-const defaultSorting = [{ id: "updated_at", desc: true }];
+type UmkmTableProps = {
+  /** Omit while loading. */
+  data?: Umkm[];
+  /** Whether there are records that the search or filter hides. */
+  hasAnyData: boolean;
+  state: DataTableState;
+  onStateChange: (state: DataTableState) => void;
+};
 
-export function UmkmTable({ data, hasAnyData = false }: { data?: Umkm[]; hasAnyData?: boolean }) {
+export function UmkmTable({ data, hasAnyData, state, onStateChange }: UmkmTableProps) {
   return (
     <DataTable
       columns={columns}
       data={data}
-      initialSorting={defaultSorting}
+      state={state}
+      onStateChange={onStateChange}
       empty={
         <Empty>
           <EmptyHeader>

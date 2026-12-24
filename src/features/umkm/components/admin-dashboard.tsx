@@ -7,11 +7,19 @@ import Link from "next/link";
 import { FilterMenu } from "@/components/filter-menu";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import type { DataTableState } from "@/components/ui/data-table";
 import { SearchInput } from "@/components/ui/search-input";
 import { UmkmTable } from "@/features/umkm/components/umkm-table";
 import { type AdminView, filterAdminUmkm, summarizeDashboard } from "@/features/umkm/lib/dashboard";
 import type { Umkm } from "@/features/umkm/types";
-import { useRememberedState } from "@/lib/use-remembered-state";
+import { createRememberedState } from "@/lib/remembered-state";
+
+const useQuery = createRememberedState("");
+const useView = createRememberedState<AdminView>("all");
+const useTableState = createRememberedState<DataTableState>({
+  sorting: [{ id: "updated_at", desc: true }],
+  pageIndex: 0,
+});
 
 function isAdminView(value: string): value is AdminView {
   return value === "all" || value === "incomplete" || value === "draft";
@@ -21,9 +29,9 @@ const noUmkm: Umkm[] = [];
 
 /** Omit `data` while it loads. */
 export function AdminDashboard({ data }: { data?: Umkm[] }) {
-  const [query, setQuery] = useRememberedState("admin-search", "");
-  const [savedView, setView] = useRememberedState("admin-view", "all");
-  const view = isAdminView(savedView) ? savedView : "all";
+  const [query, setQuery] = useQuery();
+  const [view, setView] = useView();
+  const [table, setTable] = useTableState();
 
   const summary = summarizeDashboard(data ?? noUmkm);
   const filtered = data && filterAdminUmkm(data, view, query);
@@ -33,6 +41,17 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
     { value: "incomplete", label: "Perlu dilengkapi", count: summary.incomplete },
     { value: "draft", label: "Draft", count: summary.draft },
   ];
+
+  function handleSearch(next: string) {
+    setQuery(next);
+    setTable({ ...table, pageIndex: 0 });
+  }
+
+  function handleView(next: string) {
+    if (!isAdminView(next)) return;
+    setView(next);
+    setTable({ ...table, pageIndex: 0 });
+  }
 
   return (
     <div className="space-y-4">
@@ -50,7 +69,7 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
         <SearchInput
           label="Cari UMKM"
           value={query}
-          onValueChange={setQuery}
+          onValueChange={handleSearch}
           placeholder="Cari UMKM"
           shortcut
           endAddon={
@@ -58,13 +77,18 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
               label="Filter status UMKM"
               value={view}
               options={viewOptions}
-              onValueChange={setView}
+              onValueChange={handleView}
             />
           }
         />
       </div>
 
-      <UmkmTable data={filtered} hasAnyData={Boolean(data?.length)} />
+      <UmkmTable
+        data={filtered}
+        hasAnyData={Boolean(data?.length)}
+        state={table}
+        onStateChange={setTable}
+      />
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   createColumnHelper,
   createPaginatedRowModel,
   createSortedRowModel,
+  functionalUpdate,
   metaHelper,
   type RowData,
   rowPaginationFeature,
@@ -60,7 +61,6 @@ const dataTableFeatures = tableFeatures({
   },
 });
 
-const emptySorting: SortingState = [];
 const skeletonRowCount = 8;
 
 type DataTableFeatures = typeof dataTableFeatures;
@@ -121,11 +121,15 @@ function DataTableColumnHeader<TData extends RowData, TValue>({
   );
 }
 
+/** Held by the page, so it can restore the state when someone comes back to the table. */
+type DataTableState = { sorting: SortingState; pageIndex: number };
+
 type DataTableProps<TData extends { id: string }> = {
   columns: readonly ColumnDef<DataTableFeatures, TData>[];
   /** Omit while loading. */
   data?: TData[];
-  initialSorting?: SortingState;
+  state: DataTableState;
+  onStateChange: (state: DataTableState) => void;
   pageSize?: number;
   empty?: React.ReactNode;
 };
@@ -133,12 +137,17 @@ type DataTableProps<TData extends { id: string }> = {
 function DataTable<TData extends { id: string }>({
   columns,
   data: loadedData,
-  initialSorting = emptySorting,
+  state: { sorting, pageIndex: requestedPage },
+  onStateChange,
   pageSize = 15,
   empty,
 }: DataTableProps<TData>) {
   const loading = loadedData === undefined;
   const data = React.useMemo(() => loadedData ?? [], [loadedData]);
+  // The last row of the last page may have been deleted.
+  const pageCount = Math.ceil(data.length / pageSize);
+  const pageIndex = Math.max(0, Math.min(requestedPage, pageCount - 1));
+  const pagination = { pageIndex, pageSize };
   const table = useTable(
     {
       features: dataTableFeatures,
@@ -146,17 +155,18 @@ function DataTable<TData extends { id: string }>({
       data,
       // Keyed by position, a row would hand its open menu or dialog to the row that replaces it.
       getRowId: (row) => row.id,
-      initialState: {
-        sorting: initialSorting,
-        pagination: { pageIndex: 0, pageSize },
-      },
+      state: { sorting, pagination },
+      // The page resets it on a new search. Refreshed data keeps it.
+      autoResetPageIndex: false,
+      onSortingChange: (updater) =>
+        onStateChange({ sorting: functionalUpdate(updater, sorting), pageIndex: 0 }),
+      onPaginationChange: (updater) =>
+        onStateChange({ sorting, pageIndex: functionalUpdate(updater, pagination).pageIndex }),
     },
     (state) => ({ pagination: state.pagination, sorting: state.sorting }),
   );
 
   const rows = table.getRowModel().rows;
-  const pageCount = table.getPageCount();
-  const { pageIndex } = table.state.pagination;
 
   if (!loading && rows.length === 0 && empty) {
     return <>{empty}</>;
@@ -204,11 +214,11 @@ function DataTable<TData extends { id: string }>({
       </Table>
 
       {pageCount > 1 && (
-        <div className="flex items-center justify-between border-t px-3 py-3 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t px-3 py-3 text-sm text-muted-foreground">
           <span className="tabular-nums">
             {pageIndex * pageSize + 1}-{pageIndex * pageSize + rows.length} dari {data.length}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
               type="button"
               size="sm"
@@ -237,4 +247,10 @@ function DataTable<TData extends { id: string }>({
   );
 }
 
-export { createDataTableColumnHelper, DataTable, DataTableColumnHeader, dataTableFeatures };
+export {
+  createDataTableColumnHelper,
+  DataTable,
+  DataTableColumnHeader,
+  dataTableFeatures,
+  type DataTableState,
+};

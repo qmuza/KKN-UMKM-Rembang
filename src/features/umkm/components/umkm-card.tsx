@@ -31,7 +31,7 @@ export function UmkmCard({ umkm, isActive, onSelect }: UmkmCardProps) {
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-lg border sm:aspect-3/2 sm:h-auto sm:w-full">
         {umkm ? (
-          <UmkmPhoto umkm={umkm} sizes="(max-width: 640px) 100vw, 360px" />
+          <UmkmPhoto umkm={umkm} sizes="(min-width: 640px) 360px, 96px" />
         ) : (
           <Skeleton className="size-full" />
         )}

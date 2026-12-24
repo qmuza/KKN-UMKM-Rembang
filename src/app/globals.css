@@ -2,7 +2,6 @@
 
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
-@import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 /* next-themes puts the class on <html>. */
@@ -49,7 +48,6 @@
   --sidebar: 15rem;
   --sidebar-rail: 3.25rem;
   --site-header: 4rem;
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --cursor-interactive: pointer;
 }
 
@@ -77,20 +75,21 @@
   --map-filter: invert(1) hue-rotate(180deg) saturate(0.3) brightness(0.9) contrast(0.85);
 }
 
-/* The type scale of a dense product UI: 12, 13, 14 and 16px. Body text is text-base. */
+/* The type scale of a dense product UI: 12, 13, 14 and 16px. Body text is text-base.
+ * In rem, so it follows the font size set in the browser. */
 @theme {
-  --text-xs: 12px;
-  --text-xs--line-height: 16px;
-  --text-sm: 13px;
-  --text-sm--line-height: 18px;
-  --text-base: 14px;
-  --text-base--line-height: 20px;
-  --text-lg: 16px;
-  --text-lg--line-height: 24px;
-  --text-display: 32px;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-display: 2rem;
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.035em;
-  --text-display-lg: 60px;
+  --text-display-lg: 3.75rem;
   --text-display-lg--line-height: 1;
   --text-display-lg--letter-spacing: -0.04em;
 }
@@ -174,7 +173,7 @@
     input,
     textarea,
     select {
-      font-size: 16px;
+      font-size: max(16px, 1rem);
     }
   }
 
@@ -429,9 +428,9 @@
   background: var(--foreground);
   box-shadow: none;
   color: var(--background);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--text-xs--line-height);
 }
 
 .leaflet-container .leaflet-tooltip::before {

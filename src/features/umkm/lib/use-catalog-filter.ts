@@ -1,10 +1,13 @@
 import { ALL_CATEGORIES, filterCatalog, listCategories } from "@/features/umkm/lib/catalog";
 import type { Umkm } from "@/features/umkm/types";
-import { useRememberedState } from "@/lib/use-remembered-state";
+import { createRememberedState } from "@/lib/remembered-state";
+
+const useQuery = createRememberedState("");
+const useCategory = createRememberedState(ALL_CATEGORIES);
 
 export function useCatalogFilter(data: Umkm[]) {
-  const [query, setQuery] = useRememberedState("catalog-search", "");
-  const [savedCategory, setCategory] = useRememberedState("catalog-category", ALL_CATEGORIES);
+  const [query, setQuery] = useQuery();
+  const [savedCategory, setCategory] = useCategory();
 
   // The remembered category disappears with its last business.
   const categories = listCategories(data);

@@ -24,7 +24,7 @@ export function UmkmFormActions({
       <div className="space-y-3 py-3">
         <FormError message={error} />
         {/* Enter in a field presses the first submit button, so the main one comes first here. */}
-        <div className="flex flex-row-reverse gap-2">
+        <div className="flex flex-row-reverse flex-wrap gap-2">
           <Button type="submit" loading={saving === "submit"}>
             {submitLabel}
           </Button>

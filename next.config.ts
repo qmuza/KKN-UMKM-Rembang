@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },
   reactCompiler: true,
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseUrl
       ? [new URL("/storage/v1/object/public/umkm-images/**", supabaseUrl)]
       : [],

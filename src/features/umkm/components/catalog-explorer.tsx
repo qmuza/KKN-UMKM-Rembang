@@ -83,6 +83,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  const listRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
 
   const selected = filtered.find((item) => item.id === selectedId);
@@ -92,14 +93,22 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
     if (selectedId) detailRef.current?.scrollIntoView({ block: "nearest" });
   }, [selectedId]);
 
+  /** The search stays on screen, so new results may start above it. */
+  function showResults() {
+    const list = listRef.current;
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ behavior: "instant" });
+  }
+
   function handleSearch(value: string) {
     setQuery(value);
+    showResults();
     setSelectedId(null);
     setSheetOpen(false);
   }
 
   function handleCategory(value: string) {
     setCategory(value);
+    showResults();
     setSelectedId(null);
     setSheetOpen(false);
   }
@@ -119,9 +128,9 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
   return (
     <>
       <GridFrame className="lg:grid-cols-5">
-        <div className="min-w-0 lg:col-span-3">
+        <div ref={listRef} className="min-w-0 scroll-mt-16 lg:col-span-3">
           {/* The loaded catalog replaces this one, so anything typed before then would be lost. */}
-          <div className="border-b p-4" inert={!data}>
+          <div className="sticky top-16 z-10 border-b bg-background p-4" inert={!data}>
             <SearchInput
               label="Cari UMKM"
               value={query}

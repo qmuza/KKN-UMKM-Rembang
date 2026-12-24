@@ -29,7 +29,7 @@ function MapBounds({ south, west, north, east }: MapBoundsProps) {
         [south, west],
         [north, east],
       ],
-      { padding: [32, 32], maxZoom: villageZoom, animate: false },
+      { padding: [16, 16], maxZoom: villageZoom, animate: false },
     );
   }, [map, south, west, north, east]);
 
