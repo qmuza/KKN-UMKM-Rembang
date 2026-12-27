@@ -91,7 +91,7 @@ export function UmkmBulkBar({ selectedIds, onClear }: UmkmBulkBarProps) {
         aria-hidden={!visible}
         inert={!visible}
         className={cn(
-          "fixed inset-x-4 floating-bar-bottom z-40 mx-auto flex max-w-fit flex-wrap items-center justify-center gap-2 rounded-xl bg-popover px-3 py-2 shadow-lg ring-1 ring-line transition-panel",
+          "fixed inset-x-4 floating-bar-bottom z-40 mx-auto flex max-w-fit flex-wrap items-center justify-center gap-2 rounded-xl bg-popover px-3 py-2 shadow-lg ring-1 ring-line transition-panel print:hidden",
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0",
         )}
       >

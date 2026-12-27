@@ -1,5 +1,6 @@
 "use client";
 
+import "leaflet/dist/leaflet.css";
 import type { Map as LeafletMap } from "leaflet";
 import { useState } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
@@ -41,14 +42,14 @@ export function BaseMap({ center, zoom, picking = false, children }: BaseMapProp
       </MapContainer>
 
       {map && <MapControls map={map} />}
-      <span className="pointer-events-none absolute bottom-2 left-3 hidden rounded-sm bg-background/80 px-1.5 py-0.5 text-xs text-muted-foreground pointer-coarse:block">
+      <span className="pointer-events-none absolute bottom-2 left-3 hidden rounded-sm bg-popover/90 px-1.5 py-0.5 text-xs text-muted-foreground ring-1 ring-line pointer-coarse:block">
         Geser dengan dua jari
       </span>
       <a
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute right-3 bottom-2 rounded-sm bg-background/80 px-1.5 py-0.5 text-xs text-muted-foreground transition-colors duration-150 hover:text-foreground"
+        className="absolute right-3 bottom-2 rounded-sm bg-popover/90 px-1.5 py-0.5 text-xs text-muted-foreground ring-1 ring-line transition-colors duration-150 hover:text-foreground"
       >
         © OpenStreetMap
       </a>

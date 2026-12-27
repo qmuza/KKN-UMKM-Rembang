@@ -27,7 +27,7 @@ export default async function UmkmPage({ params }: UmkmPageProps) {
     <>
       <UmkmJsonLd umkm={umkm} />
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <PageSection id="usaha">
           <div className="py-4 sm:py-8">
             <UmkmProfile umkm={umkm} />

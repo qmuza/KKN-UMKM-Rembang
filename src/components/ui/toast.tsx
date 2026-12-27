@@ -25,7 +25,7 @@ function ToastRegion({
   return (
     <ToastPrimitive.ToastRegion
       className={cn(
-        "pointer-events-none fixed inset-x-4 top-auto bottom-4 z-50 m-0 mx-auto w-auto max-w-sm overflow-visible border-0 bg-transparent p-0 outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-4 top-auto floating-bar-bottom z-50 m-0 mx-auto w-auto max-w-sm overflow-visible border-0 bg-transparent p-0 outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full print:hidden",
         className,
       )}
       {...props}

@@ -34,6 +34,7 @@ export function UmkmPhoto({ umkm, sizes, loading }: UmkmPhotoProps) {
       fill
       sizes={sizes}
       loading={loading}
+      fetchPriority={loading === "eager" ? "high" : undefined}
       className="object-cover"
     />
   );

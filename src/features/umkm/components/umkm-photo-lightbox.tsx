@@ -50,7 +50,7 @@ export function UmkmPhotoLightbox({ umkm }: UmkmPhotoLightboxProps) {
           loading="eager"
           sizes="(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 100vw"
         />
-        <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-foreground/75 px-2.5 py-1 text-xs font-medium text-background opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-foreground/75 px-2.5 py-1 text-xs font-medium text-background opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 supports-backdrop-filter:backdrop-blur-xs pointer-coarse:opacity-100">
           Perbesar
         </span>
       </ButtonPrimitive>

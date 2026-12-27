@@ -107,6 +107,12 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
 
   return (
     <div className="min-h-dvh bg-canvas">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-popover focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:ring-2 focus:ring-ring print:hidden"
+      >
+        Lewati ke konten utama
+      </a>
       <aside className="fixed inset-y-0 left-0 sidebar-width max-lg:hidden print:hidden">
         <div className="flex h-full flex-col">
           <div className="flex h-14 shrink-0 items-center border-b px-3">
@@ -136,54 +142,60 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
         data-collapsed={collapsed}
         className="relative flex min-h-dvh min-w-0 flex-col bg-background lg:beside-sidebar lg:border-l print:m-0 print:border-0"
       >
-        <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3 safe-top sm:gap-4 sm:px-6 print:hidden">
-          <div className="flex min-w-0 items-center gap-1.5 lg:hidden">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Buka menu"
-              onClick={() => setMobileOpen(true)}
-            >
-              <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" strokeWidth={1.75} />
-            </Button>
-            <Link href="/admin" className="min-w-0">
-              <Brand name={brandName} />
-            </Link>
-          </div>
-
-          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label="Lihat situs"
-              className="sm:hidden"
-              render={<Link href="/" />}
-            >
-              <HugeiconsIcon icon={Globe02Icon} aria-hidden="true" strokeWidth={1.75} />
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="max-sm:hidden"
-              icon={<HugeiconsIcon icon={Globe02Icon} aria-hidden="true" strokeWidth={1.75} />}
-              render={<Link href="/" />}
-            >
-              Lihat situs
-            </Button>
-            <ThemeToggle size="icon-sm" />
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={<Button variant="ghost" size="icon-sm" aria-label="Menu akun" />}
+        <header className="sticky top-0 z-40 shrink-0 border-b bg-background safe-top print:hidden">
+          <div className="flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-1.5 lg:hidden">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Buka menu"
+                onClick={() => setMobileOpen(true)}
               >
-                <HugeiconsIcon icon={UserIcon} aria-hidden="true" strokeWidth={1.75} />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">{accountMenu}</DropdownMenuContent>
-            </DropdownMenu>
+                <HugeiconsIcon icon={Menu01Icon} aria-hidden="true" strokeWidth={1.75} />
+              </Button>
+              <Link href="/admin" className="min-w-0">
+                <Brand name={brandName} />
+              </Link>
+            </div>
+
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label="Lihat situs"
+                className="sm:hidden"
+                render={<Link href="/" />}
+              >
+                <HugeiconsIcon icon={Globe02Icon} aria-hidden="true" strokeWidth={1.75} />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="max-sm:hidden"
+                icon={<HugeiconsIcon icon={Globe02Icon} aria-hidden="true" strokeWidth={1.75} />}
+                render={<Link href="/" />}
+              >
+                Lihat situs
+              </Button>
+              <ThemeToggle size="icon-sm" />
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={<Button variant="ghost" size="icon-sm" aria-label="Menu akun" />}
+                >
+                  <HugeiconsIcon icon={UserIcon} aria-hidden="true" strokeWidth={1.75} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">{accountMenu}</DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8"
+        >
           {children}
         </main>
       </div>

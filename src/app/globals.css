@@ -1,7 +1,6 @@
 @layer ui-sdk;
 
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 @import "shadcn/tailwind.css";
 
 /* next-themes puts the class on <html>. */
@@ -24,7 +23,7 @@
   --muted: oklch(96.5% 0 0);
   --foreground: oklch(20.5% 0 0);
   --muted-foreground: oklch(52% 0 0);
-  --placeholder: oklch(60% 0 0);
+  --placeholder: oklch(55% 0 0);
   --primary: #008238;
   --primary-foreground: #ffffff;
   --success: oklch(43.5% 0.11 151);
@@ -59,7 +58,7 @@
   --muted: oklch(26.9% 0 0);
   --foreground: oklch(96% 0 0);
   --muted-foreground: oklch(70.8% 0 0);
-  --placeholder: oklch(58% 0 0);
+  --placeholder: oklch(62% 0 0);
   --primary: oklch(54.5% 0.158 150);
   --success: oklch(86% 0.13 151);
   --success-muted: oklch(39% 0.095 151 / 0.4);
@@ -397,8 +396,9 @@
   );
 }
 
-/* Leaflet draws the tiles, markers and tooltips itself, so those are styled here. */
-.leaflet-container {
+/* Leaflet draws the tiles, markers and tooltips itself, so those are styled here.
+ * Doubled selector ensures our theme tokens beat leaflet.css when dynamically loaded. */
+.leaflet-container.leaflet-container {
   z-index: 0;
   background: var(--canvas);
   font-family: var(--font-sans);
@@ -491,7 +491,7 @@
   transform: scale(1.2);
 }
 
-.map-cluster {
+.leaflet-container .map-cluster {
   display: flex;
   align-items: center;
   justify-content: center;

@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="flex flex-1 border-t bg-dots">
+      <main id="main-content" tabIndex={-1} className="flex flex-1 border-t bg-dots outline-none">
         <Empty>
           <EmptyHeader>
             <Typography variant="h4" as="h1">

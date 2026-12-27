@@ -1,7 +1,7 @@
 "use client";
 
-import { divIcon } from "leaflet";
-import { useEffect, useMemo, useState } from "react";
+import { type DivIcon, divIcon, type Marker as LeafletMarker } from "leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
 
 import { siteConfig } from "@/config/site";
@@ -26,12 +26,45 @@ type MapBoundsProps = { south: number; west: number; north: number; east: number
 
 const userIcon = divIcon({ className: "map-user-location", iconSize: [22, 22] });
 
-function clusterIcon(count: number) {
-  return divIcon({
-    className: "map-cluster",
-    html: `<span>${count}</span>`,
-    iconSize: [34, 34],
-  });
+const clusterIcons = new Map<number, DivIcon>();
+
+function getClusterIcon(count: number) {
+  let cached = clusterIcons.get(count);
+  if (!cached) {
+    cached = divIcon({
+      className: "map-cluster",
+      html: `<span>${count}</span>`,
+      iconSize: [34, 34],
+    });
+    clusterIcons.set(count, cached);
+  }
+  return cached;
+}
+
+function ClusterMarker({
+  count,
+  position,
+  onClick,
+}: {
+  count: number;
+  position: Coordinates;
+  onClick: () => void;
+}) {
+  const markerRef = useRef<LeafletMarker>(null);
+  const icon = getClusterIcon(count);
+  const label = `${count} usaha di area ini`;
+
+  useEffect(() => {
+    markerRef.current?.getElement()?.setAttribute("aria-label", label);
+  }, [label]);
+
+  return (
+    <Marker ref={markerRef} position={position} icon={icon} eventHandlers={{ click: onClick }}>
+      <Tooltip direction="top" offset={[0, -16]} opacity={1}>
+        {label}
+      </Tooltip>
+    </Marker>
+  );
 }
 
 /** Shows every marker, on load and after each search. Never refits on hover/selection. */
@@ -51,30 +84,27 @@ function MapBounds({ south, west, north, east }: MapBoundsProps) {
   return null;
 }
 
+type MappedUmkmPoint = {
+  id: string;
+  item: Umkm;
+  position: Coordinates;
+};
+
 type ClusterLayerProps = {
-  umkm: Umkm[];
+  points: MappedUmkmPoint[];
   selectedId: string | null;
   hoveredId: string | null;
   onSelect?: (id: string) => void;
   onHover?: (id: string | null) => void;
 };
 
-function ClusterLayer({ umkm, selectedId, hoveredId, onSelect, onHover }: ClusterLayerProps) {
+function ClusterLayer({ points, selectedId, hoveredId, onSelect, onHover }: ClusterLayerProps) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom());
 
   useMapEvents({
     zoomend: () => setZoom(map.getZoom()),
   });
-
-  const points = useMemo(
-    () =>
-      umkm.flatMap((item) => {
-        const position = getCoordinates(item);
-        return position ? [{ id: item.id, item, position }] : [];
-      }),
-    [umkm],
-  );
 
   const pinnedIds = useMemo(() => {
     const ids = new Set<string>();
@@ -108,26 +138,20 @@ function ClusterLayer({ umkm, selectedId, hoveredId, onSelect, onHover }: Cluste
 
         const { bounds, id, points: members, position } = entry;
         return (
-          <Marker
+          <ClusterMarker
             key={id}
+            count={members.length}
             position={position}
-            icon={clusterIcon(members.length)}
-            eventHandlers={{
-              click: () => {
-                map.fitBounds(
-                  [
-                    [bounds.south, bounds.west],
-                    [bounds.north, bounds.east],
-                  ],
-                  { padding: [36, 36], maxZoom: villageZoom + 1 },
-                );
-              },
+            onClick={() => {
+              map.fitBounds(
+                [
+                  [bounds.south, bounds.west],
+                  [bounds.north, bounds.east],
+                ],
+                { padding: [36, 36], maxZoom: villageZoom + 1 },
+              );
             }}
-          >
-            <Tooltip direction="top" offset={[0, -16]} opacity={1}>
-              {members.length} usaha di area ini
-            </Tooltip>
-          </Marker>
+          />
         );
       })}
     </>
@@ -142,22 +166,22 @@ export function UmkmMapCanvas({
   onSelect,
   onHover,
 }: UmkmMapCanvasProps) {
-  const markers = useMemo(
+  const points = useMemo(
     () =>
       umkm.flatMap((item) => {
         const position = getCoordinates(item);
-        return position ? [{ item, position }] : [];
+        return position ? [{ id: item.id, item, position }] : [];
       }),
     [umkm],
   );
-  const latitudes = markers.map(({ position }) => position[0]);
-  const longitudes = markers.map(({ position }) => position[1]);
-  const selected = markers.find(({ item }) => item.id === selectedId);
+  const latitudes = points.map(({ position }) => position[0]);
+  const longitudes = points.map(({ position }) => position[1]);
+  const selected = points.find(({ id }) => id === selectedId);
 
   return (
     <BaseMap center={siteConfig.mapCenter} zoom={siteConfig.mapZoom}>
       <ClusterLayer
-        umkm={umkm}
+        points={points}
         selectedId={selectedId}
         hoveredId={hoveredId}
         onSelect={onSelect}
@@ -172,7 +196,7 @@ export function UmkmMapCanvas({
         </Marker>
       )}
 
-      {markers.length > 0 && (
+      {points.length > 0 && (
         <MapBounds
           south={Math.min(...latitudes)}
           west={Math.min(...longitudes)}
