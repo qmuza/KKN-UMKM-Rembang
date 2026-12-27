@@ -10,10 +10,11 @@ import type { Umkm } from "@/features/umkm/types";
 
 type UmkmDetailProps = {
   umkm: Umkm;
+  distanceLabel?: string | null;
   onClose: () => void;
 };
 
-export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
+export function UmkmDetail({ umkm, distanceLabel, onClose }: UmkmDetailProps) {
   return (
     <div>
       <div className="flex items-start gap-4">
@@ -24,9 +25,11 @@ export function UmkmDetail({ umkm, onClose }: UmkmDetailProps) {
           <Typography variant="h3" as="h2" clamp={2}>
             {umkm.nama}
           </Typography>
-          <Typography variant="caption" clamp={2} className="mt-0.5">
-            {[umkm.kategori, umkm.alamat].filter(Boolean).join(" · ")}
-          </Typography>
+          <div className="mt-0.5 tabular-nums">
+            <Typography variant="caption" clamp={2}>
+              {[umkm.kategori, umkm.alamat, distanceLabel].filter(Boolean).join(" · ")}
+            </Typography>
+          </div>
         </div>
         <Button variant="ghost" size="icon-sm" aria-label="Tutup detail" onClick={onClose}>
           <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" strokeWidth={2} />

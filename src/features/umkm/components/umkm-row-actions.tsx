@@ -5,6 +5,7 @@ import {
   Edit02Icon,
   LinkSquare02Icon,
   MoreHorizontalIcon,
+  QrCodeIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMutation } from "@tanstack/react-query";
@@ -41,6 +42,7 @@ export function UmkmRowActions({ umkm }: { umkm: Umkm }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const router = useRouter();
+
   const deletion = useMutation(
     rpc.umkm.deleteUmkm.mutationOptions({
       onSuccess: () => {
@@ -72,12 +74,20 @@ export function UmkmRowActions({ umkm }: { umkm: Umkm }) {
             <span>Edit</span>
           </DropdownMenuItem>
           {umkm.is_published && (
-            <DropdownMenuItem
-              render={<a href={`/umkm/${umkm.slug}`} target="_blank" rel="noopener" />}
-            >
-              <HugeiconsIcon icon={LinkSquare02Icon} aria-hidden="true" strokeWidth={1.75} />
-              <span>Lihat halaman</span>
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem
+                render={<a href={`/umkm/${umkm.slug}`} target="_blank" rel="noopener" />}
+              >
+                <HugeiconsIcon icon={LinkSquare02Icon} aria-hidden="true" strokeWidth={1.75} />
+                <span>Lihat halaman</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<a href={`/umkm/${umkm.slug}/poster`} target="_blank" rel="noopener" />}
+              >
+                <HugeiconsIcon icon={QrCodeIcon} aria-hidden="true" strokeWidth={1.75} />
+                <span>Poster QR</span>
+              </DropdownMenuItem>
+            </>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={openConfirm}>

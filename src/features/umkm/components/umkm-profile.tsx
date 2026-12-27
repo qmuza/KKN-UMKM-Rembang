@@ -1,4 +1,9 @@
+import { QrCodeIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import Link from "next/link";
+
 import { GridFrame } from "@/components/grid-frame";
+import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
 import { CatalogLink } from "@/features/umkm/components/catalog-link";
 import { UmkmLinks } from "@/features/umkm/components/umkm-links";
@@ -36,8 +41,15 @@ export function UmkmProfile({ umkm }: { umkm: Umkm }) {
             {umkm.deskripsi}
           </Typography>
         )}
-        <div className="flex w-full max-w-sm flex-wrap gap-2">
+        <div className="flex w-full max-w-md flex-wrap gap-2">
           <UmkmLinks umkm={umkm} />
+          <Button
+            variant="outline"
+            icon={<HugeiconsIcon icon={QrCodeIcon} aria-hidden="true" strokeWidth={1.75} />}
+            render={<Link href={`/umkm/${umkm.slug}/poster`} />}
+          >
+            Poster QR
+          </Button>
         </div>
       </div>
 

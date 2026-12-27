@@ -264,8 +264,8 @@
 /* The catalog map fills the screen below the sticky site header. */
 @utility map-panel {
   position: sticky;
-  top: var(--site-header);
-  height: calc(100dvh - var(--site-header));
+  top: calc(var(--site-header) + env(safe-area-inset-top, 0px));
+  height: calc(100dvh - var(--site-header) - env(safe-area-inset-top, 0px));
 }
 
 /* Sticks right below the site header, which grows with the safe area of the screen. */
@@ -485,4 +485,114 @@
 
 .map-marker-active::after {
   background: var(--foreground);
+}
+
+.map-marker-hover::after {
+  transform: scale(1.2);
+}
+
+.map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--background);
+  border-radius: 9999px;
+  background: var(--foreground);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 8px rgb(0 0 0 / 0.25);
+  color: var(--background);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: scale 150ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .map-cluster:hover {
+    scale: 1.1;
+  }
+}
+
+.map-cluster:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.map-user-location {
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--primary), transparent 78%);
+}
+
+.map-user-location::after {
+  position: absolute;
+  inset: 5px;
+  border: 2.5px solid var(--background);
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  content: "";
+}
+
+@utility transition-panel {
+  transition-property: transform, opacity;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@utility floating-bar-bottom {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+@utility poster-sheet {
+  aspect-ratio: 210 / 297;
+  max-width: 540px;
+}
+
+@utility poster-print {
+  aspect-ratio: auto;
+  height: 297mm;
+}
+
+@utility poster-paper {
+  border: 1px solid #e5e5e5;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+@utility poster-brand {
+  color: #008238;
+}
+
+@utility poster-pill {
+  background-color: #f5f5f5;
+  color: #404040;
+}
+
+@utility poster-muted {
+  color: #525252;
+}
+
+@utility poster-qr-frame {
+  border: 2px solid #171717;
+  background-color: #ffffff;
+}
+
+@utility poster-divider {
+  border-color: #e5e5e5;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  .poster-page-bg {
+    background: #ffffff !important;
+    color: #0a0a0a !important;
+  }
 }

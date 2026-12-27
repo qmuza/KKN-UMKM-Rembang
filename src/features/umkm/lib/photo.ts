@@ -1,5 +1,3 @@
-import { getImageProps } from "next/image";
-
 import { getSupabaseUrl } from "@/lib/supabase/config";
 
 export const photoBucket = "umkm-images";
@@ -68,13 +66,4 @@ export function getPhotoUrl(path: string) {
   return supabaseUrl
     ? `${supabaseUrl}/storage/v1/object/public/${photoBucket}/${path}`
     : `/${path}`;
-}
-
-/**
- * A copy for link previews, made by the image optimizer. It is a JPEG or PNG for apps that do not
- * ask for WebP, and small enough for WhatsApp to show.
- */
-export function getPhotoPreviewUrl(path: string) {
-  // The optimizer doubles the width for sharp screens, so this requests 1200 pixels.
-  return getImageProps({ src: getPhotoUrl(path), alt: "", width: 600, height: 400 }).props.src;
 }

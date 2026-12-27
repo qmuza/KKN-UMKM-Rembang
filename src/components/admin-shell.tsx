@@ -2,6 +2,7 @@
 
 import {
   ArrowUpRight01Icon,
+  FileImportIcon,
   Menu01Icon,
   SidebarLeftIcon,
   Store01Icon,
@@ -29,7 +30,20 @@ type AdminShellProps = {
   children: React.ReactNode;
 };
 
-const navItems = [{ href: "/admin", label: "Daftar UMKM", icon: Store01Icon }];
+const navItems = [
+  { href: "/admin", label: "Daftar UMKM", icon: Store01Icon },
+  { href: "/admin/umkm/import", label: "Impor data", icon: FileImportIcon },
+];
+
+function isNavActive(pathname: string, href: string) {
+  if (href === "/admin") {
+    return (
+      pathname === "/admin" ||
+      (pathname.startsWith("/admin/umkm") && !pathname.startsWith("/admin/umkm/import"))
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 function SidebarNav({
   pathname,
@@ -43,7 +57,7 @@ function SidebarNav({
   return (
     <nav aria-label="Menu admin" className="flex flex-1 flex-col gap-px p-2">
       {navItems.map(({ href, label, icon }) => {
-        const active = pathname.startsWith(href);
+        const active = isNavActive(pathname, href);
         return (
           <Link
             key={href}

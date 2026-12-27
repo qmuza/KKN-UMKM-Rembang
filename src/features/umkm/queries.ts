@@ -1,11 +1,10 @@
 import "server-only";
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import { cache } from "react";
 
 import { siteConfig } from "@/config/site";
 import { requireAdmin } from "@/features/auth/queries";
 import { demoUmkm } from "@/features/umkm/lib/demo-data";
-import { getPhotoPreviewUrl } from "@/features/umkm/lib/photo";
 import { umkmIdInput } from "@/features/umkm/schema";
 import type { Umkm } from "@/features/umkm/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -47,20 +46,17 @@ export const getUmkmBySlug = cache(async (slug: string) => {
   return data;
 });
 
-/** Describes a business to search engines and link previews. */
-export async function getUmkmMetadata(slug: string, parent: ResolvingMetadata): Promise<Metadata> {
+/** Describes a business to search engines and link previews. Dynamic OG image is served by opengraph-image.tsx. */
+export async function getUmkmMetadata(slug: string): Promise<Metadata> {
   const umkm = await getUmkmBySlug(slug);
   if (!umkm) return {};
 
   const description = umkm.deskripsi ?? `${umkm.kategori} di ${siteConfig.villageFullName}`;
-  const images = umkm.foto_path
-    ? [{ url: getPhotoPreviewUrl(umkm.foto_path), alt: `Foto ${umkm.nama}` }]
-    : (await parent).openGraph?.images;
 
   return {
     title: umkm.nama,
     description,
-    openGraph: { ...siteConfig.openGraph, title: umkm.nama, description, images },
+    openGraph: { ...siteConfig.openGraph, title: umkm.nama, description },
   };
 }
 

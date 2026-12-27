@@ -1,4 +1,4 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { PageSection } from "@/components/page-section";
@@ -9,12 +9,9 @@ import { getUmkmBySlug, getUmkmMetadata } from "@/features/umkm/queries";
 
 type UmkmPageProps = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata(
-  { params }: UmkmPageProps,
-  parent: ResolvingMetadata,
-): Promise<Metadata> {
+export async function generateMetadata({ params }: UmkmPageProps): Promise<Metadata> {
   const { slug } = await params;
-  return getUmkmMetadata(slug, parent);
+  return getUmkmMetadata(slug);
 }
 
 export default async function UmkmPage({ params }: UmkmPageProps) {
