@@ -52,11 +52,18 @@ export function useCatalogFilter(data: Umkm[]) {
     syncCatalogUrl(query, next);
   }
 
+  function reset() {
+    setQueryState("");
+    setCategoryState(ALL_CATEGORIES);
+    syncCatalogUrl("", ALL_CATEGORIES);
+  }
+
   return {
     query,
     setQuery,
     category,
     setCategory,
+    reset,
     categories,
     filtered: filterCatalog(data, { query, category }),
   };

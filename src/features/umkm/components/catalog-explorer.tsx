@@ -105,7 +105,7 @@ function CatalogList({
 
 /** Omit `data` while it loads. */
 export function CatalogExplorer({ data }: { data?: Umkm[] }) {
-  const { query, setQuery, category, setCategory, categories, filtered } = useCatalogFilter(
+  const { query, setQuery, category, setCategory, reset, categories, filtered } = useCatalogFilter(
     data ?? noUmkm,
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -129,22 +129,19 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
   }
 
   function handleResetFilters() {
-    setQuery("");
-    setCategory("Semua");
+    reset();
     handleClose();
   }
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (!selectedId || sheetOpen) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setSelectedId(null);
-        setSheetOpen(false);
-      }
+      if (event.defaultPrevented || event.key !== "Escape") return;
+      setSelectedId(null);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedId]);
+  }, [selectedId, sheetOpen]);
 
   function handleSearch(value: string) {
     setQuery(value);

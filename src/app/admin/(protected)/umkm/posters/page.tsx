@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { toString as qrToString } from "qrcode";
 
 import { PageHeader } from "@/components/page-header";
+import { siteConfig } from "@/config/site";
 import {
   type PosterSheetItem,
   UmkmPosterSheet,
 } from "@/features/umkm/components/umkm-poster-sheet";
 import { getAdminUmkm } from "@/features/umkm/queries";
+import { resolveRequestOrigin } from "@/lib/request-origin";
 
 export const metadata: Metadata = {
   title: "Cetak Poster QR",
 };
-
-async function resolveOrigin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return host ? `${proto}://${host}` : "https://umkm.desa.id";
-}
 
 type PostersPageProps = {
   searchParams: Promise<{ ids?: string }>;
@@ -28,7 +22,7 @@ export default async function AdminPostersPage({ searchParams }: PostersPageProp
   const [{ ids }, allUmkm, origin] = await Promise.all([
     searchParams,
     getAdminUmkm(),
-    resolveOrigin(),
+    resolveRequestOrigin(siteConfig.metadataBase.origin),
   ]);
 
   const idFilter = ids
