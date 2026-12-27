@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["lint/plugin.js"],
+  "entry": ["lint/plugin.js", "e2e/auth.setup.ts"],
   "ignoreDependencies": ["@shadcn/lint"],
   "ignoreBinaries": ["lint"],
   "ignoreIssues": { "src/components/ui/**": ["exports"] }

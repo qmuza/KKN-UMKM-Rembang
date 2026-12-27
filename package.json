@@ -10,6 +10,7 @@
     "typecheck": "next typegen && bun check",
     "test": "bun test",
     "test:e2e": "playwright test",
+    "test:e2e:seed": "bun e2e/seed-admin.ts",
     "knip": "knip",
     "jscpd": "jscpd",
     "verify": "bun run --parallel verify:*",
