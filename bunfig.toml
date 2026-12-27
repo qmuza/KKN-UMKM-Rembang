@@ -1,3 +1,6 @@
+[test]
+root = "src"
+
 [fmt]
 printWidth = 100
 sortImports = true
@@ -121,7 +124,7 @@ files = ["src/app/**", "*.config.ts", "lint/**"]
 rules = { "import/no-default-export" = "off" }
 
 [[lint.overrides]]
-files = ["src/config/**", "src/lib/supabase/config.ts"]
+files = ["src/config/**", "src/lib/supabase/config.ts", "playwright.config.ts"]
 rules = { "node/no-process-env" = "off" }
 
 # Preview images are drawn without the stylesheet.
