@@ -39,6 +39,25 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Mobile & layout stability:** Use `h-dvh`/`min-h-dvh`/`min-h-svh` (never `100vh`/`h-screen`), keep mobile inputs `>=16px` with appropriate `type`/`inputMode`/`enterKeyHint`, use `safe-top`/`safe-bottom` on fixed/sticky edge chrome, use `tabular-nums` on dynamic numbers, reserve fixed media dimensions, and guard long user strings with `truncate`/`line-clamp-*`/`break-words`.
 - Statically checkable UI craft rules are enforced by `rembang/ui-craft` in `./lint/rules/ui-craft.js`.
 
+## Workflow
+
+Follow these steps in order for every change:
+
+1. **Orient**: Inspect existing patterns in the target feature (`queries.ts`, `procedures.ts`, `components/`, `lib/`) before writing code. Reuse existing primitives and utilities rather than inventing parallel abstractions.
+2. **Write maintainable, readable code**:
+   - Keep pure logic in `features/<name>/lib/<kebab>.ts` and UI components small, flat, and single-purpose (`<=250` lines, complexity `<=12`, `0%` duplicate clones).
+   - Prefer explicit, linear control flow (early returns, small named helpers) over nested ternaries or clever indirection.
+   - Avoid DB migrations unless explicitly requested; design against existing tables and RLS policies first.
+3. **Protect performance**:
+   - Default to Server Components; push `"use client"` to the smallest interactive leaf.
+   - Keep public routes lightweight (never pull `QueryProvider` or admin-only modules into public pages).
+   - Dynamic-import heavy browser-only libraries (`leaflet`, `write-excel-file`, `read-excel-file`).
+   - Run independent async work in parallel (`Promise.all`), avoid `await` inside loops, and keep CLS at zero by reserving fixed media/skeleton dimensions.
+4. **Test at the right layer**:
+   - Add or update unit tests in `src/**/*.test.ts` (`bun test`) for pure logic, parsers, and helpers.
+   - When adding or running Playwright browser tests (`e2e/`), read `docs/e2e.md` first.
+5. **Verify**: Run `bun fmt`, `bun run verify`, and `bun run build`. Every check must exit 0 before finishing.
+
 ## Verification
 
 `bun run verify` and `bun run build` must exit 0.
