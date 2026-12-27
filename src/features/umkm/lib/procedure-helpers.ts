@@ -7,7 +7,57 @@ import type { umkmBatchImportInput } from "@/features/umkm/schema";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SessionClient } from "@/rpc/base";
 
+export type UmkmInsert = Database["public"]["Tables"]["umkm"]["Insert"];
 export type UmkmUpdate = Database["public"]["Tables"]["umkm"]["Update"];
+
+type ExistingSummary = { id: string; nama: string; kategori: string };
+type BatchImportRow = z.infer<typeof umkmBatchImportInput>["rows"][number];
+
+/**
+ * Pure planner for spreadsheet batch imports.
+ * Deduplicates repeated names within the same file so newly inserted records are never
+ * mistakenly scheduled for an UPDATE with a non-UUID slug.
+ */
+export function planBatchImport(
+  rows: BatchImportRow[],
+  existingRows: ExistingSummary[],
+  updateExisting: boolean,
+) {
+  const categories = existingRows.map((row) => row.kategori);
+  const existingByName = new Map(
+    existingRows.map((row) => [row.nama.trim().toLowerCase(), row.id]),
+  );
+  const pendingInserts = new Map<string, UmkmInsert>();
+  const pendingUpdates = new Map<string, UmkmUpdate>();
+
+  for (const row of rows) {
+    const kategori = matchCategory(row.kategori, categories);
+    categories.push(kategori);
+    const key = row.nama.trim().toLowerCase();
+    const existingId = existingByName.get(key);
+
+    if (existingId) {
+      if (updateExisting) pendingUpdates.set(existingId, { ...row, kategori });
+      continue;
+    }
+
+    const existingInsert = pendingInserts.get(key);
+    if (existingInsert) {
+      if (updateExisting) {
+        pendingInserts.set(key, { ...row, kategori, slug: existingInsert.slug, foto_path: null });
+      }
+      continue;
+    }
+
+    const slug = `${slugify(row.nama) || "umkm"}-${crypto.randomUUID().slice(0, 6)}`;
+    pendingInserts.set(key, { ...row, kategori, slug, foto_path: null });
+  }
+
+  return {
+    toInsert: [...pendingInserts.values()],
+    toUpdate: [...pendingUpdates.entries()].map(([id, payload]) => ({ id, payload })),
+  };
+}
 
 /** Deletes photos no record uses anymore. The record is already saved, so failures are only logged. */
 export async function removePhotos(db: SessionClient, paths: (string | null | undefined)[]) {
@@ -37,25 +87,7 @@ export async function runUmkmBatchImport(
 
   if (existingError) throw existingError;
 
-  const categories = existingRows.map((row) => row.kategori);
-  const byName = new Map(existingRows.map((row) => [row.nama.trim().toLowerCase(), row.id]));
-  const toUpdate: { id: string; payload: UmkmUpdate }[] = [];
-  const toInsert: Database["public"]["Tables"]["umkm"]["Insert"][] = [];
-
-  for (const row of input.rows) {
-    const kategori = matchCategory(row.kategori, categories);
-    categories.push(kategori);
-    const key = row.nama.trim().toLowerCase();
-    const existingId = byName.get(key);
-
-    if (existingId && input.updateExisting) {
-      toUpdate.push({ id: existingId, payload: { ...row, kategori } });
-    } else if (!existingId) {
-      const slug = `${slugify(row.nama) || "umkm"}-${crypto.randomUUID().slice(0, 6)}`;
-      byName.set(key, slug);
-      toInsert.push({ ...row, kategori, slug, foto_path: null });
-    }
-  }
+  const { toInsert, toUpdate } = planBatchImport(input.rows, existingRows, input.updateExisting);
 
   if (toInsert.length > 0) {
     const { error } = await db.from("umkm").insert(toInsert);
