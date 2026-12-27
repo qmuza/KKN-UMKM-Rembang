@@ -40,7 +40,7 @@ describe("dashboard helpers", () => {
     expect(getMissingFields(incomplete)).toEqual(["foto", "kontak", "koordinat"]);
   });
 
-  test("summarizes total, draft, and incomplete counts", () => {
+  test("summarizes total, published, draft, and incomplete counts", () => {
     const items = [
       makeUmkm({ id: "1" }),
       makeUmkm({ id: "2", foto_path: null, is_published: false }),
@@ -49,6 +49,7 @@ describe("dashboard helpers", () => {
 
     expect(summarizeDashboard(items)).toEqual({
       total: 3,
+      published: 2,
       draft: 1,
       incomplete: 2,
     });
@@ -60,6 +61,7 @@ describe("dashboard helpers", () => {
       makeUmkm({ id: "2", nama: "Bambu Lestari", foto_path: null, is_published: false }),
     ];
 
+    expect(filterAdminUmkm(items, "published", "").map((item) => item.id)).toEqual(["1"]);
     expect(filterAdminUmkm(items, "draft", "bambu").map((item) => item.id)).toEqual(["2"]);
     expect(filterAdminUmkm(items, "incomplete", "").map((item) => item.id)).toEqual(["2"]);
     expect(filterAdminUmkm(items, "all", "sendang").map((item) => item.id)).toEqual(["1"]);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { Host_Grotesk, Inter } from "next/font/google";
 
+import { Toaster } from "@/components/ui/toast";
 import { siteConfig } from "@/config/site";
 import "@/app/globals.css";
 
@@ -9,6 +10,7 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const heading = Host_Grotesk({ subsets: ["latin"], variable: "--font-host-grotesk" });
 
 export const metadata: Metadata = {
+  metadataBase: siteConfig.metadataBase,
   title: {
     default: siteConfig.appName,
     template: `%s | ${siteConfig.headerBrand}`,
@@ -39,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" disableTransitionOnChange>
-          {children}
+          <Toaster>{children}</Toaster>
         </ThemeProvider>
       </body>
     </html>

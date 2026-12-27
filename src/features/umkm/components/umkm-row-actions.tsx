@@ -3,6 +3,7 @@
 import {
   Delete02Icon,
   Edit02Icon,
+  EyeIcon,
   LinkSquare02Icon,
   MoreHorizontalIcon,
   QrCodeIcon,
@@ -37,7 +38,12 @@ import type { Umkm } from "@/features/umkm/types";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
 
-export function UmkmRowActions({ umkm }: { umkm: Umkm }) {
+type UmkmRowActionsProps = {
+  umkm: Umkm;
+  onInspect: (umkm: Umkm) => void;
+};
+
+export function UmkmRowActions({ umkm, onInspect }: UmkmRowActionsProps) {
   const { id, nama } = umkm;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [refreshing, startRefresh] = useTransition();
@@ -69,6 +75,10 @@ export function UmkmRowActions({ umkm }: { umkm: Umkm }) {
           <HugeiconsIcon icon={MoreHorizontalIcon} aria-hidden="true" strokeWidth={1.75} />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => onInspect(umkm)}>
+            <HugeiconsIcon icon={EyeIcon} aria-hidden="true" strokeWidth={1.75} />
+            <span>Pratinjau</span>
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link href={`/admin/umkm/${id}/edit`} />}>
             <HugeiconsIcon icon={Edit02Icon} aria-hidden="true" strokeWidth={1.75} />
             <span>Edit</span>

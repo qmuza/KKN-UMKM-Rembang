@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  ArrowUpRight01Icon,
   FileImportIcon,
+  Globe02Icon,
   Menu01Icon,
   SidebarLeftIcon,
   Store01Icon,
@@ -150,15 +150,22 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <Button
-              size="sm"
+              size="icon-sm"
               variant="ghost"
-              icon={
-                <HugeiconsIcon icon={ArrowUpRight01Icon} aria-hidden="true" strokeWidth={1.75} />
-              }
-              iconPosition="end"
+              aria-label="Lihat situs"
+              className="sm:hidden"
               render={<Link href="/" />}
             >
-              <span className="max-sm:sr-only">Lihat situs</span>
+              <HugeiconsIcon icon={Globe02Icon} aria-hidden="true" strokeWidth={1.75} />
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="max-sm:hidden"
+              icon={<HugeiconsIcon icon={Globe02Icon} aria-hidden="true" strokeWidth={1.75} />}
+              render={<Link href="/" />}
+            >
+              Lihat situs
             </Button>
             <ThemeToggle size="icon-sm" />
             <DropdownMenu>

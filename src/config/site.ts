@@ -11,6 +11,7 @@ const villageType = process.env.NEXT_PUBLIC_VILLAGE_TYPE?.trim() || "Desa";
 const district = process.env.NEXT_PUBLIC_DISTRICT?.trim();
 const regency = process.env.NEXT_PUBLIC_REGENCY?.trim();
 const programName = process.env.NEXT_PUBLIC_PROGRAM_NAME?.trim() || "KKN";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
 
 const villageFullName = `${villageType} ${villageName}`;
 const locationParts = [
@@ -27,6 +28,7 @@ const mapView: { mapCenter: [number, number]; mapZoom: number } =
     : { mapCenter: [latitude, longitude], mapZoom: 17 };
 
 export const siteConfig = {
+  metadataBase: new URL(siteUrl),
   villageName,
   villageType,
   villageFullName,

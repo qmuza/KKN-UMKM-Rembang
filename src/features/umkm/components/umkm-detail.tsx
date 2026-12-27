@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Typography } from "@/components/ui/typography";
+import { ShareUmkmButton } from "@/features/umkm/components/share-umkm-button";
 import { UmkmLinks } from "@/features/umkm/components/umkm-links";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
 import type { Umkm } from "@/features/umkm/types";
@@ -31,9 +32,12 @@ export function UmkmDetail({ umkm, distanceLabel, onClose }: UmkmDetailProps) {
             </Typography>
           </div>
         </div>
-        <Button variant="ghost" size="icon-sm" aria-label="Tutup detail" onClick={onClose}>
-          <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" strokeWidth={2} />
-        </Button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <ShareUmkmButton nama={umkm.nama} slug={umkm.slug} kategori={umkm.kategori} compact />
+          <Button variant="ghost" size="icon-sm" aria-label="Tutup detail" onClick={onClose}>
+            <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" strokeWidth={2} />
+          </Button>
+        </div>
       </div>
 
       {umkm.deskripsi && (

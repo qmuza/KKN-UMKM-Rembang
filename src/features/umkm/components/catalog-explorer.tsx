@@ -2,7 +2,7 @@
 
 import { Navigation03Icon, Search01Icon, Store01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { FilterMenu } from "@/components/filter-menu";
 import { GridFrame } from "@/components/grid-frame";
@@ -24,7 +24,7 @@ import { useCatalogFilter } from "@/features/umkm/lib/use-catalog-filter";
 import { useCatalogGeolocation } from "@/features/umkm/lib/use-catalog-geolocation";
 import type { Umkm } from "@/features/umkm/types";
 
-function EmptyCatalog({ hasData }: { hasData: boolean }) {
+function EmptyCatalog({ hasData, onReset }: { hasData: boolean; onReset: () => void }) {
   return (
     <Empty>
       <EmptyHeader>
@@ -43,6 +43,13 @@ function EmptyCatalog({ hasData }: { hasData: boolean }) {
             ? "Coba kata kunci lain atau pilih kategori Semua."
             : "Usaha warga akan muncul di sini setelah ditayangkan."}
         </EmptyDescription>
+        {hasData && (
+          <div className="pt-2">
+            <Button type="button" size="sm" variant="outline" onClick={onReset}>
+              Tampilkan semua
+            </Button>
+          </div>
+        )}
       </EmptyHeader>
     </Empty>
   );
@@ -59,6 +66,7 @@ type CatalogListProps = {
   distances: Map<string, number>;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
+  onReset: () => void;
 };
 
 function CatalogList({
@@ -69,8 +77,9 @@ function CatalogList({
   distances,
   onSelect,
   onHover,
+  onReset,
 }: CatalogListProps) {
-  if (items?.length === 0) return <EmptyCatalog hasData={hasData} />;
+  if (items?.length === 0) return <EmptyCatalog hasData={hasData} onReset={onReset} />;
 
   return (
     <div className="-mb-px grid *:border-b sm:grid-cols-2 sm:*:odd:border-r">
@@ -118,6 +127,24 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
     setSelectedId(null);
     setSheetOpen(false);
   }
+
+  function handleResetFilters() {
+    setQuery("");
+    setCategory("Semua");
+    handleClose();
+  }
+
+  useEffect(() => {
+    if (!selectedId) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSelectedId(null);
+        setSheetOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedId]);
 
   function handleSearch(value: string) {
     setQuery(value);
@@ -193,6 +220,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
             distances={geo.distances}
             onSelect={(id) => handleSelect(id, false)}
             onHover={setHoveredId}
+            onReset={handleResetFilters}
           />
         </div>
 

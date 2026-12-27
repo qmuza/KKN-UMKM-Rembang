@@ -26,20 +26,26 @@ import { UmkmRowActions } from "@/features/umkm/components/umkm-row-actions";
 import { getMissingFields, type MissingField } from "@/features/umkm/lib/dashboard";
 import type { Umkm } from "@/features/umkm/types";
 
-type SelectionContextValue = {
+type TableInteractionContextValue = {
   selectedIds: Set<string>;
   onToggleRow: (id: string, checked: boolean) => void;
   onToggleAll: (ids: string[], checked: boolean) => void;
+  onInspect: (umkm: Umkm) => void;
 };
 
-const SelectionContext = createContext<SelectionContextValue>({
+const TableInteractionContext = createContext<TableInteractionContextValue>({
   selectedIds: new Set(),
   onToggleRow: () => {},
   onToggleAll: () => {},
+  onInspect: () => {},
 });
 
+function isPlainClick(event: React.MouseEvent) {
+  return event.detail > 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
+
 function SelectAllCell({ visibleIds }: { visibleIds: string[] }) {
-  const { selectedIds, onToggleAll } = useContext(SelectionContext);
+  const { selectedIds, onToggleAll } = useContext(TableInteractionContext);
   const selectedVisible = visibleIds.filter((id) => selectedIds.has(id)).length;
   const allChecked = visibleIds.length > 0 && selectedVisible === visibleIds.length;
 
@@ -56,7 +62,7 @@ function SelectAllCell({ visibleIds }: { visibleIds: string[] }) {
 }
 
 function SelectRowCell({ id, nama }: { id: string; nama: string }) {
-  const { selectedIds, onToggleRow } = useContext(SelectionContext);
+  const { selectedIds, onToggleRow } = useContext(TableInteractionContext);
   return (
     <div className="flex w-6 items-center justify-center">
       <Checkbox
@@ -64,6 +70,39 @@ function SelectRowCell({ id, nama }: { id: string; nama: string }) {
         checked={selectedIds.has(id)}
         onCheckedChange={(checked) => onToggleRow(id, Boolean(checked))}
       />
+    </div>
+  );
+}
+
+function BusinessNameCell({ umkm }: { umkm: Umkm }) {
+  const { onInspect } = useContext(TableInteractionContext);
+  return (
+    <div className="flex min-h-10 w-40 flex-col justify-center sm:w-60 xl:w-64 2xl:w-xs">
+      <Link
+        href={`/admin/umkm/${umkm.id}/edit`}
+        onClick={(event) => {
+          if (!isPlainClick(event)) return;
+          event.preventDefault();
+          onInspect(umkm);
+        }}
+        className="block truncate font-medium underline-offset-4 hover:underline"
+      >
+        {umkm.nama}
+      </Link>
+      {umkm.alamat && (
+        <Typography variant="caption" clamp="truncate" className="mt-0.5">
+          {umkm.alamat}
+        </Typography>
+      )}
+    </div>
+  );
+}
+
+function RowActionsCell({ umkm }: { umkm: Umkm }) {
+  const { onInspect } = useContext(TableInteractionContext);
+  return (
+    <div className="flex justify-end">
+      <UmkmRowActions umkm={umkm} onInspect={onInspect} />
     </div>
   );
 }
@@ -106,24 +145,7 @@ const columns = columnHelper.columns([
       ),
     },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Usaha" />,
-    cell: ({ row }) => {
-      const umkm = row.original;
-      return (
-        <div className="flex min-h-10 w-40 flex-col justify-center sm:w-60 xl:w-64 2xl:w-xs">
-          <Link
-            href={`/admin/umkm/${umkm.id}/edit`}
-            className="block truncate font-medium underline-offset-4 hover:underline"
-          >
-            {umkm.nama}
-          </Link>
-          {umkm.alamat && (
-            <Typography variant="caption" clamp="truncate" className="mt-0.5">
-              {umkm.alamat}
-            </Typography>
-          )}
-        </div>
-      );
-    },
+    cell: ({ row }) => <BusinessNameCell umkm={row.original} />,
   }),
   columnHelper.accessor("kategori", {
     meta: { hideBelow: "md", skeleton: <Skeleton className="h-3.5 w-20" /> },
@@ -170,11 +192,7 @@ const columns = columnHelper.columns([
     id: "actions",
     meta: { skeleton: <Skeleton className="ml-auto size-7.5" /> },
     header: () => <span className="sr-only">Aksi</span>,
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        <UmkmRowActions umkm={row.original} />
-      </div>
-    ),
+    cell: ({ row }) => <RowActionsCell umkm={row.original} />,
   }),
 ]);
 
@@ -188,6 +206,7 @@ type UmkmTableProps = {
   selectedIds: Set<string>;
   onToggleRow: (id: string, checked: boolean) => void;
   onToggleAll: (ids: string[], checked: boolean) => void;
+  onInspect: (umkm: Umkm) => void;
 };
 
 export function UmkmTable({
@@ -198,14 +217,15 @@ export function UmkmTable({
   selectedIds,
   onToggleRow,
   onToggleAll,
+  onInspect,
 }: UmkmTableProps) {
-  const selection = useMemo(
-    () => ({ selectedIds, onToggleRow, onToggleAll }),
-    [selectedIds, onToggleRow, onToggleAll],
+  const interaction = useMemo(
+    () => ({ selectedIds, onToggleRow, onToggleAll, onInspect }),
+    [selectedIds, onToggleRow, onToggleAll, onInspect],
   );
 
   return (
-    <SelectionContext value={selection}>
+    <TableInteractionContext value={interaction}>
       <DataTable
         columns={columns}
         data={data}
@@ -231,6 +251,6 @@ export function UmkmTable({
           </Empty>
         }
       />
-    </SelectionContext>
+    </TableInteractionContext>
   );
 }
