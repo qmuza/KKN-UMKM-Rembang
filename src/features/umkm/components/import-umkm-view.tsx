@@ -33,6 +33,8 @@ import type { Umkm } from "@/features/umkm/types";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
 
+const maxImportRows = 500;
+
 type ImportUmkmViewProps = {
   existing: Pick<Umkm, "id" | "nama">[];
 };
@@ -63,6 +65,7 @@ export function ImportUmkmView({ existing }: ImportUmkmViewProps) {
   const actionableRows = updateExisting
     ? validRows
     : validRows.filter((row) => row.matchId === null);
+  const exceedsLimit = actionableRows.length > maxImportRows;
 
   const importMutation = useMutation(
     rpc.umkm.createUmkmBatch.mutationOptions({
@@ -106,6 +109,7 @@ export function ImportUmkmView({ existing }: ImportUmkmViewProps) {
   }
 
   function handleImport() {
+    if (exceedsLimit) return;
     const payload = actionableRows.flatMap((row) => (row.values ? [row.values] : []));
     if (payload.length === 0) return;
     importMutation.mutate({ rows: payload, updateExisting });
@@ -146,13 +150,21 @@ export function ImportUmkmView({ existing }: ImportUmkmViewProps) {
               </Button>
             </div>
 
-            <Typography variant="caption">
+            <Typography variant="caption" className="break-words">
               {fileName
                 ? `Berkas aktif: ${fileName}`
                 : "Mendukung berkas .xlsx (termasuk hasil ekspor katalog) dan .csv dengan kolom Nama usaha dan Kategori."}
             </Typography>
 
-            <FormError message={parseError ?? getErrorMessage(importMutation.error, {})} />
+            <FormError
+              message={
+                parseError ??
+                (exceedsLimit
+                  ? `Maksimal ${maxImportRows} usaha per impor. Bagi berkas menjadi beberapa bagian.`
+                  : null) ??
+                getErrorMessage(importMutation.error, {})
+              }
+            />
           </div>
         </CardContent>
       </Card>
@@ -174,7 +186,7 @@ export function ImportUmkmView({ existing }: ImportUmkmViewProps) {
                   <Button
                     type="button"
                     loading={importMutation.isPending || leaving}
-                    disabled={actionableRows.length === 0}
+                    disabled={actionableRows.length === 0 || exceedsLimit}
                     icon={
                       <HugeiconsIcon icon={FileImportIcon} aria-hidden="true" strokeWidth={1.75} />
                     }
@@ -233,7 +245,7 @@ export function ImportUmkmView({ existing }: ImportUmkmViewProps) {
                       <Badge variant={badge.variant}>{badge.label}</Badge>
                     </TableCell>
                     <TableCell>
-                      <span className="block max-w-xs min-w-48 whitespace-normal text-muted-foreground">
+                      <span className="block max-w-xs min-w-48 break-words whitespace-normal text-muted-foreground">
                         {row.errors.length > 0 ? row.errors.join(" ") : "Siap diimpor"}
                       </span>
                     </TableCell>

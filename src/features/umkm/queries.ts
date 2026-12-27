@@ -46,6 +46,34 @@ export const getUmkmBySlug = cache(async (slug: string) => {
   return data;
 });
 
+/** Finds up to 3 other published businesses in the same category for cross-discovery. */
+export async function getRelatedUmkm(
+  umkm: Pick<Umkm, "id" | "kategori">,
+  limit = 3,
+): Promise<Umkm[]> {
+  if (!isSupabaseConfigured()) {
+    return demoUmkm
+      .filter((item) => item.id !== umkm.id && item.kategori === umkm.kategori)
+      .slice(0, limit);
+  }
+
+  const { data, error } = await getPublicClient()
+    .from("umkm")
+    .select("*")
+    .eq("is_published", true)
+    .eq("kategori", umkm.kategori)
+    .neq("id", umkm.id)
+    .order("nama", { ascending: true })
+    .limit(limit);
+
+  if (error) {
+    console.error(`Failed to load related UMKM for ${umkm.id}`, error);
+    return [];
+  }
+
+  return data;
+}
+
 /** Describes a business to search engines and link previews. Dynamic OG image is served by opengraph-image.tsx. */
 export async function getUmkmMetadata(slug: string): Promise<Metadata> {
   const umkm = await getUmkmBySlug(slug);

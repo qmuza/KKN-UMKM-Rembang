@@ -5,28 +5,22 @@ import {
   CheckmarkCircle02Icon,
   Delete02Icon,
   FolderEditIcon,
+  QrCodeIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { UmkmBulkDialogs } from "@/features/umkm/components/umkm-bulk-dialogs";
 import { rpc } from "@/rpc/client";
 import { getErrorMessage } from "@/rpc/error-message";
+
+const maxPosterIds = 40;
 
 type UmkmBulkBarProps = {
   selectedIds: string[];
@@ -140,6 +134,21 @@ export function UmkmBulkBar({ selectedIds, onClear }: UmkmBulkBarProps) {
         </Button>
 
         <Button
+          size="sm"
+          variant="outline"
+          disabled={busy || count > maxPosterIds}
+          title={count > maxPosterIds ? `Maksimal ${maxPosterIds} usaha per cetak` : undefined}
+          icon={<HugeiconsIcon icon={QrCodeIcon} aria-hidden="true" strokeWidth={1.75} />}
+          render={
+            <Link
+              href={`/admin/umkm/posters?ids=${selectedIds.slice(0, maxPosterIds).join(",")}`}
+            />
+          }
+        >
+          Cetak QR
+        </Button>
+
+        <Button
           type="button"
           size="sm"
           variant="destructive"
@@ -162,61 +171,24 @@ export function UmkmBulkBar({ selectedIds, onClear }: UmkmBulkBarProps) {
         </Button>
       </div>
 
-      <AlertDialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Ubah kategori {count} usaha</AlertDialogTitle>
-            <AlertDialogDescription>
-              Masukkan nama kategori baru untuk semua usaha yang dipilih.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="px-5 pb-5">
-            <Input
-              aria-label="Kategori baru"
-              value={newCategory}
-              onChange={(event) => setNewCategory(event.target.value)}
-              placeholder="Contoh: Kuliner"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction
-              loading={busy && activeAction === "category"}
-              disabled={!newCategory.trim()}
-              onClick={() =>
-                runUpdate("category", { type: "category", kategori: newCategory.trim() })
-              }
-            >
-              Terapkan kategori
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus {count} usaha?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Semua usaha yang dipilih akan dihapus permanen beserta fotonya dan tidak dapat
-              dikembalikan.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              loading={busy && activeAction === "delete"}
-              onClick={() => {
-                setActiveAction("delete");
-                batchDelete.mutate({ ids: selectedIds });
-              }}
-            >
-              Hapus {count} usaha
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <UmkmBulkDialogs
+        count={count}
+        busy={busy}
+        activeAction={activeAction}
+        categoryDialogOpen={categoryDialogOpen}
+        onCategoryDialogChange={setCategoryDialogOpen}
+        newCategory={newCategory}
+        onNewCategoryChange={setNewCategory}
+        onApplyCategory={() =>
+          runUpdate("category", { type: "category", kategori: newCategory.trim() })
+        }
+        confirmDelete={confirmDelete}
+        onConfirmDeleteChange={setConfirmDelete}
+        onConfirmDelete={() => {
+          setActiveAction("delete");
+          batchDelete.mutate({ ids: selectedIds });
+        }}
+      />
     </>
   );
 }

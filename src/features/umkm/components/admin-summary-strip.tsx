@@ -56,7 +56,7 @@ export function AdminSummaryStrip({ summary, activeView, onSelectView }: AdminSu
             aria-pressed={active}
             onClick={() => onSelectView(active && view !== "all" ? "all" : view)}
             className={cn(
-              "flex min-h-18 flex-col items-start justify-between gap-1 px-4 py-3 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              "flex min-h-18 min-w-0 flex-col items-start justify-between gap-1 px-4 py-3 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               index % 2 === 1 && "border-l",
               index >= 2 && "max-lg:border-t",
               index > 0 && "lg:border-l",
@@ -73,7 +73,7 @@ export function AdminSummaryStrip({ summary, activeView, onSelectView }: AdminSu
                   countTone(view, count),
                 )}
               >
-                {count}
+                {count.toLocaleString("id-ID")}
               </span>
             )}
           </ButtonPrimitive>

@@ -92,19 +92,23 @@ export function UmkmPoster({ umkm, canonicalUrl, qrDataUrl, qrSvg }: UmkmPosterP
 
       {/* Forced light paper surface so dark mode never inverts printed QR codes. */}
       <article className="mx-auto flex w-full max-w-lg flex-col justify-between overflow-hidden rounded-xl poster-paper p-6 shadow-sm sm:poster-sheet sm:p-8 print:poster-print print:max-w-none print:rounded-none print:border-0 print:p-16 print:shadow-none">
-        <div className="flex items-center justify-between border-b poster-divider pb-3">
-          <span className="text-sm font-semibold tracking-tight poster-brand">
+        <div className="flex items-center justify-between gap-2 border-b poster-divider pb-3">
+          <span className="shrink-0 text-sm font-semibold tracking-tight poster-brand">
             {siteConfig.appName}
           </span>
-          <span className="rounded-full poster-pill px-3 py-1 text-xs font-medium">
+          <span className="max-w-48 truncate rounded-full poster-pill px-3 py-1 text-xs font-medium">
             {umkm.kategori}
           </span>
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4 text-center">
-          <div className="max-w-full space-y-1.5 break-words">
-            <Typography variant="h1">{umkm.nama}</Typography>
-            {umkm.alamat && <div className="text-sm break-words poster-muted">{umkm.alamat}</div>}
+          <div className="w-full min-w-0 space-y-1.5 break-words">
+            <Typography variant="h1" clamp={3}>
+              {umkm.nama}
+            </Typography>
+            {umkm.alamat && (
+              <div className="line-clamp-2 text-sm break-words poster-muted">{umkm.alamat}</div>
+            )}
           </div>
 
           <div className="rounded-2xl poster-qr-frame p-4">

@@ -216,7 +216,7 @@ export function UmkmInspectDrawer({ umkm, open, onOpenChange, onClosed }: UmkmIn
               </div>
             </div>
 
-            <div className="flex items-center gap-2 border-t bg-background p-4 safe-bottom">
+            <div className="flex items-center gap-2 border-t bg-popover p-4 safe-bottom">
               <Button
                 className="flex-1"
                 icon={<HugeiconsIcon icon={Edit02Icon} aria-hidden="true" strokeWidth={1.75} />}

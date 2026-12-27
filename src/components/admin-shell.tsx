@@ -4,6 +4,7 @@ import {
   FileImportIcon,
   Globe02Icon,
   Menu01Icon,
+  QrCodeIcon,
   SidebarLeftIcon,
   Store01Icon,
   UserIcon,
@@ -33,13 +34,16 @@ type AdminShellProps = {
 const navItems = [
   { href: "/admin", label: "Daftar UMKM", icon: Store01Icon },
   { href: "/admin/umkm/import", label: "Impor data", icon: FileImportIcon },
+  { href: "/admin/umkm/posters", label: "Poster QR", icon: QrCodeIcon },
 ];
 
 function isNavActive(pathname: string, href: string) {
   if (href === "/admin") {
     return (
       pathname === "/admin" ||
-      (pathname.startsWith("/admin/umkm") && !pathname.startsWith("/admin/umkm/import"))
+      (pathname.startsWith("/admin/umkm") &&
+        !pathname.startsWith("/admin/umkm/import") &&
+        !pathname.startsWith("/admin/umkm/posters"))
     );
   }
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -103,7 +107,7 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <aside className="fixed inset-y-0 left-0 sidebar-width max-lg:hidden">
+      <aside className="fixed inset-y-0 left-0 sidebar-width max-lg:hidden print:hidden">
         <div className="flex h-full flex-col">
           <div className="flex h-14 shrink-0 items-center border-b px-3">
             <Link href="/admin" className="min-w-0" aria-label={brandName}>
@@ -130,9 +134,9 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
 
       <div
         data-collapsed={collapsed}
-        className="relative flex min-h-dvh min-w-0 flex-col bg-background lg:beside-sidebar lg:border-l"
+        className="relative flex min-h-dvh min-w-0 flex-col bg-background lg:beside-sidebar lg:border-l print:m-0 print:border-0"
       >
-        <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3 safe-top sm:gap-4 sm:px-6">
+        <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3 safe-top sm:gap-4 sm:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-1.5 lg:hidden">
             <Button
               type="button"

@@ -555,6 +555,10 @@
   height: 297mm;
 }
 
+@utility lightbox-frame {
+  max-height: calc(100dvh - 6rem);
+}
+
 @utility poster-paper {
   border: 1px solid #e5e5e5;
   background-color: #ffffff;
@@ -589,6 +593,13 @@
 }
 
 @media print {
+  :root,
+  .dark {
+    --canvas: #ffffff;
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+  }
+
   html,
   body,
   .poster-page-bg {

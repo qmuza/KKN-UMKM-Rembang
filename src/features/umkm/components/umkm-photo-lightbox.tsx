@@ -57,10 +57,7 @@ export function UmkmPhotoLightbox({ umkm }: UmkmPhotoLightboxProps) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogBackdrop className="fixed inset-0 z-50 bg-scrim transition-opacity duration-150 data-ending-style:pointer-events-none data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs" />
-        <DialogContent
-          aria-label={`Foto ${umkm.nama}`}
-          className="fixed inset-4 z-50 m-auto flex max-h-dvh max-w-4xl flex-col items-center justify-center transition-panel outline-none data-ending-style:pointer-events-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
-        >
+        <DialogContent className="fixed inset-4 z-50 m-auto flex max-h-dvh max-w-4xl flex-col items-center justify-center transition-panel outline-none data-ending-style:pointer-events-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
           <div className="relative flex max-h-full w-full flex-col overflow-hidden rounded-xl bg-popover shadow-2xl ring-1 ring-line">
             <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
               <DialogTitle className="truncate text-sm font-medium text-foreground">
@@ -76,7 +73,7 @@ export function UmkmPhotoLightbox({ umkm }: UmkmPhotoLightboxProps) {
                 <HugeiconsIcon icon={Cancel01Icon} aria-hidden="true" strokeWidth={2} />
               </Button>
             </div>
-            <div className="relative aspect-3/2 w-full bg-canvas">
+            <div className="relative aspect-3/2 lightbox-frame min-h-0 w-full flex-1 bg-canvas">
               <Image
                 src={fullUrl}
                 alt={`Foto ${umkm.nama}`}

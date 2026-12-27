@@ -6,6 +6,7 @@ const allowedPaths = [
   // Next.js route files. Folders may be dynamic, grouped or parallel segments.
   /^app\/(?:[^/]+\/)*(?:page|layout|template|loading|error|global-error|not-found|default|opengraph-image)\.tsx$/,
   /^app\/(?:[^/]+\/)*route\.ts$/,
+  /^app\/(?:sitemap|robots|manifest)\.ts$/,
   /^proxy\.ts$/,
   new RegExp(`^features/${kebab}/(?:procedures|queries|schema|types)\\.ts$`),
   new RegExp(`^features/${kebab}/components/${kebab}\\.tsx$`),
