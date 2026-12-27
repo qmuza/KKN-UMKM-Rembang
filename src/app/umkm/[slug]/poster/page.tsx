@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { toString as qrToString } from "qrcode";
+import { renderSVG } from "uqr";
 
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/config/site";
@@ -24,11 +24,11 @@ export default async function UmkmPosterPage({ params }: PosterPageProps) {
 
   const origin = await resolveRequestOrigin(siteConfig.metadataBase.origin);
   const canonicalUrl = `${origin}/umkm/${umkm.slug}`;
-  const qrSvg = await qrToString(canonicalUrl, {
-    type: "svg",
-    margin: 1,
-    width: 240,
-    color: { dark: "#0a0a0a", light: "#ffffff" },
+  const qrSvg = renderSVG(canonicalUrl, {
+    ecc: "M",
+    border: 1,
+    blackColor: "#0a0a0a",
+    whiteColor: "#ffffff",
   });
   const qrDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`;
 

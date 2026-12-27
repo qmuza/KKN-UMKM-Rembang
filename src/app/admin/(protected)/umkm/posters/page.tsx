@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { toString as qrToString } from "qrcode";
+import { renderSVG } from "uqr";
 
 import { PageHeader } from "@/components/page-header";
 import { siteConfig } from "@/config/site";
@@ -38,21 +38,19 @@ export default async function AdminPostersPage({ searchParams }: PostersPageProp
     ? allUmkm.filter((item) => idFilter.has(item.id))
     : allUmkm.filter((item) => item.is_published);
 
-  const items: PosterSheetItem[] = await Promise.all(
-    selected.map(async (umkm) => {
-      const url = `${origin}/umkm/${umkm.slug}`;
-      const svg = await qrToString(url, {
-        type: "svg",
-        margin: 1,
-        width: 160,
-        color: { dark: "#0a0a0a", light: "#ffffff" },
-      });
-      return {
-        umkm,
-        qrDataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
-      };
-    }),
-  );
+  const items: PosterSheetItem[] = selected.map((umkm) => {
+    const url = `${origin}/umkm/${umkm.slug}`;
+    const svg = renderSVG(url, {
+      ecc: "M",
+      border: 1,
+      blackColor: "#0a0a0a",
+      whiteColor: "#ffffff",
+    });
+    return {
+      umkm,
+      qrDataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    };
+  });
 
   return (
     <div className="space-y-6 print:space-y-0">
