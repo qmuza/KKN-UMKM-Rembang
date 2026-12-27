@@ -96,6 +96,14 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
     <div className="space-y-4">
       <PageHeader title="Daftar UMKM">
         <div className="flex flex-wrap gap-2">
+          <div className="order-first sm:order-last">
+            <Button
+              icon={<HugeiconsIcon icon={Add01Icon} aria-hidden="true" strokeWidth={2} />}
+              render={<Link href="/admin/umkm/new" />}
+            >
+              Tambah UMKM
+            </Button>
+          </div>
           <ExportButton data={data ?? noUmkm} />
           <Button
             variant="outline"
@@ -103,12 +111,6 @@ export function AdminDashboard({ data }: { data?: Umkm[] }) {
             render={<Link href="/admin/umkm/import" />}
           >
             Impor
-          </Button>
-          <Button
-            icon={<HugeiconsIcon icon={Add01Icon} aria-hidden="true" strokeWidth={2} />}
-            render={<Link href="/admin/umkm/new" />}
-          >
-            Tambah UMKM
           </Button>
         </div>
       </PageHeader>

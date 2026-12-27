@@ -49,15 +49,15 @@ export function UmkmPoster({ umkm, canonicalUrl, qrDataUrl, qrSvg }: UmkmPosterP
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 sm:px-6 print:max-w-none print:p-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 py-5 sm:px-0 print:max-w-none print:p-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Button
           variant="ghost"
           size="sm"
           icon={<HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" strokeWidth={2} />}
           render={<Link href={`/umkm/${umkm.slug}`} />}
         >
-          Kembali ke halaman usaha
+          Kembali
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -91,8 +91,8 @@ export function UmkmPoster({ umkm, canonicalUrl, qrDataUrl, qrSvg }: UmkmPosterP
       </div>
 
       {/* Forced light paper surface so dark mode never inverts printed QR codes. */}
-      <article className="mx-auto flex w-full max-w-lg flex-col justify-between overflow-hidden rounded-xl poster-paper p-6 shadow-sm sm:poster-sheet sm:p-12 print:poster-print print:max-w-none print:rounded-none print:border-0 print:p-16 print:shadow-none">
-        <div className="flex items-center justify-between border-b poster-divider pb-4">
+      <article className="mx-auto flex w-full max-w-lg flex-col justify-between overflow-hidden rounded-xl poster-paper p-6 shadow-sm sm:poster-sheet sm:p-8 print:poster-print print:max-w-none print:rounded-none print:border-0 print:p-16 print:shadow-none">
+        <div className="flex items-center justify-between border-b poster-divider pb-3">
           <span className="text-sm font-semibold tracking-tight poster-brand">
             {siteConfig.appName}
           </span>
@@ -101,8 +101,8 @@ export function UmkmPoster({ umkm, canonicalUrl, qrDataUrl, qrSvg }: UmkmPosterP
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
-          <div className="max-w-full space-y-2 break-words">
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4 text-center">
+          <div className="max-w-full space-y-1.5 break-words">
             <Typography variant="h1">{umkm.nama}</Typography>
             {umkm.alamat && <div className="text-sm break-words poster-muted">{umkm.alamat}</div>}
           </div>
@@ -111,10 +111,10 @@ export function UmkmPoster({ umkm, canonicalUrl, qrDataUrl, qrSvg }: UmkmPosterP
             <Image
               src={qrDataUrl}
               alt={`Kode QR ${umkm.nama}`}
-              width={240}
-              height={240}
+              width={220}
+              height={220}
               unoptimized
-              className="size-52 sm:size-60"
+              className="size-48 sm:size-56"
             />
           </div>
 
@@ -123,12 +123,12 @@ export function UmkmPoster({ umkm, canonicalUrl, qrDataUrl, qrSvg }: UmkmPosterP
               Pindai untuk buka katalog
             </Typography>
             <div className="text-xs poster-muted">
-              Lihat foto produk, kontak WhatsApp, dan petunjuk arah.
+              Lihat informasi usaha di katalog {siteConfig.villageFullName}.
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t poster-divider pt-4 text-xs poster-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t poster-divider pt-3 text-xs poster-muted">
           <span>{siteConfig.villageFullName}</span>
           {umkm.kontak && <span className="tabular-nums">{umkm.kontak}</span>}
         </div>

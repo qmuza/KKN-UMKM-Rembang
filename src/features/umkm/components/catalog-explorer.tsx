@@ -175,7 +175,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
       <GridFrame className="lg:grid-cols-5">
         <div ref={listRef} className="min-w-0 scroll-mt-16 lg:col-span-3">
           <div
-            className="below-site-header z-10 flex items-center gap-2 border-b bg-background p-4"
+            className="below-site-header z-10 flex flex-col gap-2 border-b bg-background p-4 sm:flex-row sm:items-center"
             inert={!data}
           >
             <div className="min-w-0 flex-1">
@@ -195,7 +195,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
                 }
               />
             </div>
-            <div className="shrink-0">
+            <div className="flex shrink-0">
               <Button
                 type="button"
                 variant={geo.userLocation ? "default" : "outline"}
@@ -206,7 +206,7 @@ export function CatalogExplorer({ data }: { data?: Umkm[] }) {
                 }
                 onClick={geo.toggle}
               >
-                <span className="max-sm:sr-only">Terdekat</span>
+                Terdekat
               </Button>
             </div>
             {data && <output className="sr-only">{geo.sorted.length} usaha ditemukan</output>}

@@ -27,6 +27,12 @@ const tiles: { view: AdminView; label: string; key: keyof SummaryCounts }[] = [
   { view: "incomplete", label: "Perlu dilengkapi", key: "incomplete" },
 ];
 
+function countTone(view: AdminView, count: number) {
+  if (count === 0) return "text-muted-foreground";
+  if (view === "incomplete") return "text-warning";
+  return "text-foreground";
+}
+
 /**
  * Compact 4-tile operational recap strip. Clicking a tile filters the table directly;
  * clicking an active non-"all" tile toggles back to "all".
@@ -61,7 +67,12 @@ export function AdminSummaryStrip({ summary, activeView, onSelectView }: AdminSu
             {count === undefined ? (
               <Skeleton className="h-6 w-10" />
             ) : (
-              <span className="font-heading text-xl font-semibold tracking-tight text-foreground tabular-nums">
+              <span
+                className={cn(
+                  "font-heading text-xl font-semibold tracking-tight tabular-nums",
+                  countTone(view, count),
+                )}
+              >
                 {count}
               </span>
             )}

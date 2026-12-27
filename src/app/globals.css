@@ -547,7 +547,7 @@
 
 @utility poster-sheet {
   aspect-ratio: 210 / 297;
-  max-width: 540px;
+  max-width: 520px;
 }
 
 @utility poster-print {
@@ -575,7 +575,7 @@
 }
 
 @utility poster-qr-frame {
-  border: 2px solid #171717;
+  border: 1px solid #e5e5e5;
   background-color: #ffffff;
 }
 

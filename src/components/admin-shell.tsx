@@ -132,8 +132,8 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
         data-collapsed={collapsed}
         className="relative flex min-h-dvh min-w-0 flex-col bg-background lg:beside-sidebar lg:border-l"
       >
-        <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-4 border-b bg-background px-4 safe-top sm:px-6">
-          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+        <header className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3 safe-top sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 lg:hidden">
             <Button
               type="button"
               variant="ghost"
@@ -148,7 +148,7 @@ export function AdminShell({ brandName, accountMenu, children }: AdminShellProps
             </Link>
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
             <Button
               size="icon-sm"
               variant="ghost"

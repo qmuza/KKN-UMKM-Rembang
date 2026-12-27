@@ -77,7 +77,7 @@ function SelectRowCell({ id, nama }: { id: string; nama: string }) {
 function BusinessNameCell({ umkm }: { umkm: Umkm }) {
   const { onInspect } = useContext(TableInteractionContext);
   return (
-    <div className="flex min-h-10 w-40 flex-col justify-center sm:w-60 xl:w-64 2xl:w-xs">
+    <div className="flex min-h-10 max-w-36 min-w-0 flex-col justify-center sm:w-60 sm:max-w-none xl:w-64 2xl:w-xs">
       <Link
         href={`/admin/umkm/${umkm.id}/edit`}
         onClick={(event) => {
@@ -138,7 +138,7 @@ const columns = columnHelper.columns([
   columnHelper.accessor("nama", {
     meta: {
       skeleton: (
-        <div className="flex h-10 w-40 flex-col justify-center gap-2 sm:w-60 xl:w-64 2xl:w-xs">
+        <div className="flex h-10 w-36 flex-col justify-center gap-2 sm:w-60 xl:w-64 2xl:w-xs">
           <Skeleton className="h-3.5 w-3/5" />
           <Skeleton className="h-3 w-4/5" />
         </div>

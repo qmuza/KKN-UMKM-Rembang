@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
 import { Typography } from "@/components/ui/typography";
-import { UmkmLinks } from "@/features/umkm/components/umkm-links";
 import { UmkmPhoto } from "@/features/umkm/components/umkm-photo";
 import { getMissingFields, type MissingField } from "@/features/umkm/lib/dashboard";
 import type { Umkm } from "@/features/umkm/types";
@@ -133,7 +132,7 @@ export function UmkmInspectDrawer({ umkm, open, onOpenChange, onClosed }: UmkmIn
                 </Typography>
               )}
 
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
                   size="sm"
@@ -214,10 +213,6 @@ export function UmkmInspectDrawer({ umkm, open, onOpenChange, onClosed }: UmkmIn
                     );
                   })}
                 </ul>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                <UmkmLinks umkm={umkm} />
               </div>
             </div>
 

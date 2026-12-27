@@ -24,7 +24,7 @@ export function UmkmLinks({ umkm }: { umkm: Umkm }) {
       )}
       {coordinates && (
         <Button
-          variant="outline"
+          variant={contactHref ? "outline" : "default"}
           className="flex-1"
           icon={<HugeiconsIcon icon={MapsIcon} aria-hidden="true" strokeWidth={1.75} />}
           render={
